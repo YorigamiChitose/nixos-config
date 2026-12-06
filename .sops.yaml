@@ -1,0 +1,26 @@
+keys:
+  # wsl 的系统级 age 公钥（私钥在 /var/lib/sops-nix/age-system-wsl.key，600 root:root）
+  - &wsl age1hag8lvfpq79h7q66lrztgzfn7esdtunlxdzn3tzx6rae89gw6ejqtagpxm
+  # yori 的用户级 age 公钥（私钥在 ~/.config/sops/age/age-user-yori-wsl.key，供 Home Manager 解密）
+  - &yori age19r9kahz79kch29kpct747s4yh745v6r3tmeq9zrsse4gd7mqaseqgrl5fy
+
+# 规则按顺序匹配，第一条命中即生效，所以特例要写在通用规则前面。
+creation_rules:
+  # 主机专属 secret：只有该主机能解。
+  - path_regex: ^secrets/hosts/wsl\.yaml$
+    key_groups: [{ age: [*wsl] }]
+
+  # desktop / nas 目前是对应文件的占位，尚未加密（只有注释，没有 secret）。
+  # 部署时：生成该机的 age 密钥 → 在 keys 里加 &desktop / &nas → 取消下面两段注释 → sops updatekeys -y
+  # - path_regex: ^secrets/hosts/desktop\.yaml$
+  #   key_groups: [{ age: [*desktop] }]
+  # - path_regex: ^secrets/hosts/nas\.yaml$
+  #   key_groups: [{ age: [*nas] }]
+
+  # 登录用 SSH 私钥：root（wsl 密钥）保留一条恢复路径，yori 的用户级密钥供 HM 解密。
+  - path_regex: ^secrets/users/ssh\.yaml$
+    key_groups: [{ age: [*wsl, *yori] }]
+
+  # 其余用户凭据（密码哈希等）：只给系统级密钥。部署 desktop / nas 时补公钥后 sops updatekeys -y。
+  - path_regex: ^secrets/users/.*\.yaml$
+    key_groups: [{ age: [*wsl] }]

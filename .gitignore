@@ -1,0 +1,25 @@
+# Ignore everything by default.
+*
+!*/
+
+# Repository metadata.
+!.gitignore
+!.gitattributes
+
+# Top-level project files.
+!flake.nix
+!flake.lock
+!README.md
+!TODO.md
+
+# Tracked source trees.
+!hosts/**
+!modules/**
+!home/**
+
+# sops 加密的 secret：只跟踪 .sops.yaml 与 secrets/ 下的 yaml，明文永不入库。
+# *.passwd 在 P1 迁移完成后删除。
+!.sops.yaml
+!secrets/
+!secrets/**/*.yaml
+!secrets/*.passwd
