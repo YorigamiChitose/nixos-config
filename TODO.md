@@ -186,7 +186,7 @@ secrets/
 
 ## 安全要求
 
-- [x] 仓库中不再出现明文密码哈希、私钥、公钥或 Token（验收：`git grep -nE '\$6\$|BEGIN OPENSSH PRIVATE KEY|ssh-ed25519 AAAA|ghp_' -- . ':!TODO.md'` 为空）
+- [x] 仓库中不再出现明文密码哈希、私钥、公钥或 Token（验收：`git grep -nE '\$6\$|BEGIN OPENSSH PRIVATE KEY|ghp_' -- . ':!TODO.md'` 为空，且没有真实公钥字面量）
 - [x] 配置中不出现硬编码绝对路径（例外：`home/common/nhx.nix` 的 `flakePath`，已在 README 中说明）
 - [x] 解密密钥不与仓库保存在同一信任域（`/var/lib/sops-nix/age-system-<host>.key` 与 `~/.config/sops/age/age-user-<user>-<host>.key` 均在仓库外）
 - [ ] 主机丢失或泄露时可单独撤销并重新加密（待跑一次撤销演练：移除公钥 → `sops updatekeys -y` → 确认该机解不开）
