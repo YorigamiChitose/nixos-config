@@ -21,8 +21,9 @@
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    # 保留最近 5 代（含当前）。
-    options = "--delete-generations +5";
+    # nix 2.36 的 nix-collect-garbage 不再支持 --delete-generations，
+    # 时间策略是唯一可用的自动清理方式；按数量清理用 nix-env --delete-generations +N 手动执行。
+    options = "--delete-older-than 14d";
   };
 
   time.timeZone = "Asia/Shanghai";
