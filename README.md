@@ -55,7 +55,7 @@
 8. `home/users/<user>/` 放用户私有的 Home Manager 配置。
 9. 禁止 host 之间互相导入；需要共享的内容下沉到 `modules/common/` 或 `home/common/`。
 10. 禁止在 host 入口中堆放大段软件列表。
-11. 非 nixpkgs 26.05 提供的稳定包通过 `pkgs.unstable.<name>` 取用（`modules/common/overlays.nix`）。
+11. 非 nixpkgs 26.11 提供的稳定包通过 `pkgs.unstable.<name>` 取用（`modules/common/overlays.nix`）。
 12. overlay 只允许新增属性名（如 `unstable`），禁止覆盖 nixpkgs 已有属性名。
 13. 外部 flake 提供的 Home Manager 模块（`nhx`、`sops-nix`）通过 `modules/common/home-manager.nix` 的 `home-manager.sharedModules` 引入。
 14. 密钥只通过 sops 消费：配置中不出现明文私钥、公钥或密码哈希。
@@ -121,16 +121,17 @@ sops secrets/users/ssh.yaml
 
 ## 版本策略
 
-- nixpkgs：`nixos-26.05`
-- Home Manager：`release-26.05`
-- NixOS-WSL：`release-26.05`
+- nixpkgs：`nixos-26.11`
+- Home Manager：`release-26.11`
+- NixOS-WSL：`release-26.11`
 - `nhx`：flake 输入，URL 锁定在具体 rev；其 `nixpkgs` 设为 `follows`。编辑器配置由它生成。
 - `sops-nix`：flake 输入，负责 activation 阶段的 secret 解密。
 - `steelix`：nixpkgs 的 `pkgs.steelix`（Helix `steel-event-system` 分支 + `steel,git`）。nixpkgs 的 steelix runtime 只含 grammars/queries，`home/common/nhx.nix` 另行拼一个带 themes 与 tutor 的 runtime 并重新包装 `hx`。
 - `steel-pty`：nhx 标记为 unfree，`modules/common/base.nix` 按名字放行；Rust cdylib 无二进制缓存，首次 switch 需本地编译。
-- `fastfetch`、`pi-coding-agent`：来自 `nixpkgs-unstable`，经 `pkgs.unstable` 取用（26.05 的 fastfetch 在 WSL 上 `wm` 模块输出异常）。
+- `fastfetch`、`typst`：取自 26.11（分别 2.71.0 / 0.15.1）。
+- `pi-coding-agent`：来自 `nixpkgs-unstable`（26.11 是 1.6.0，unstable 是 1.6.1），经 `pkgs.unstable` 取用。
 - `steel-language-server`：nixpkgs 提供，供 `.scm` 文件使用。
-- `system.stateVersion` / `home.stateVersion`：`26.05`，不应随意修改。
+- `system.stateVersion` / `home.stateVersion`：`26.05`（安装时的版本，用于数据迁移，不随 nixpkgs 升级变化）。
 
 单独升级某个来源：
 

@@ -25,5 +25,5 @@
 - 部署 `nas` 前必须把它的 age 公钥加进 `secrets/users/ssh.yaml`，否则该机解不开登录公钥。
 - `flakePath` 固定为 `/home/yori/nixos-config`（`home/common/nhx.nix`，供 nixd 求值），仓库换位置需同步修改。
 - `.envrc` 不接入，`rremu` 三个仓库手动 `nix develop`。
-- 版本来源约定：上游开发版走 flake input + `packages.<system>`，nixpkgs-unstable 的包走 `pkgs.unstable`。
+- 版本来源约定：上游开发版走 flake input + `packages.<system>`，26.11 里没有的包才走 `pkgs.unstable`。
 - `desktop` / `nas` 的硬件配置、bootloader、主机级 secret 内容都还是空的。

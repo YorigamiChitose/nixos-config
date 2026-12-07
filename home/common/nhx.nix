@@ -8,8 +8,8 @@ let
     mkdir -p $out
     ln -s ${pkgs.helix.runtime}/grammars $out/grammars
     ln -s ${pkgs.helix.runtime}/queries $out/queries
-    ln -s ${pkgs.steelix.src}/runtime/themes $out/themes
-    ln -s ${pkgs.steelix.src}/runtime/tutor $out/tutor
+    ln -s ${pkgs.steelix.unwrapped.src}/runtime/themes $out/themes
+    ln -s ${pkgs.steelix.unwrapped.src}/runtime/tutor $out/tutor
   '';
 
   steelix = pkgs.symlinkJoin {
