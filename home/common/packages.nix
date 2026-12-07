@@ -9,5 +9,7 @@
     fzf
     yazi
     just
+    # 26.05 是 0.14.2，这里取 unstable 的 0.15.1。
+    unstable.typst
   ];
 }
