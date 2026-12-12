@@ -4,6 +4,17 @@
   pkgs,
   ...
 }:
+let
+  # 和 modules/desktop/ibus.nix 里相同的引擎，用来拿到带 rime 组件的
+  # ibus-ui-gtk3 / ibus-daemon。
+  ibus = pkgs.ibus-with-plugins.override {
+    plugins = [
+      (pkgs.ibus-engines.rime.override {
+        rimeDataPkgs = [ pkgs.rime-ice ];
+      })
+    ];
+  };
+in
 {
   # 临时试用 IBus + Rime：rime 的用户目录是 ~/.config/ibus/rime
   # （ibus-rime 写死的路径）。想回到 fcitx5 时把本文件从
@@ -53,6 +64,34 @@
     };
   };
 
+  # 纯 Wayland 下只有 `ibus-ui-gtk3 --enable-wayland-im` 这种启动方式
+  # 才会注册 input-method-v2：kitty/GTK4/Qt6 这类走 text-input 协议的
+  # 应用，按键由合成器转给这个进程，候选框再用 input_popup_surface
+  # 贴到光标处。普通的 `ibus-daemon --xim` 只能服务 XIM 和 IM module
+  # 应用，kitty 里等于完全没输入法。
+  #
+  # NixOS 的 ibus 模块会在 /etc/xdg/autostart 里放一条普通 daemon 自启
+  # 项，会和我们抢；用户目录优先级更高，用同名 Hidden=true 条目屏蔽掉。
+  xdg.configFile."autostart/ibus-daemon.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=IBus
+    Hidden=true
+  '';
+
+  systemd.user.services.ibus-wayland = {
+    Unit = {
+      Description = "IBus Wayland input method";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${ibus}/libexec/ibus-ui-gtk3 --enable-wayland-im --exec-daemon --daemon-args \"--xim --panel disable\"";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # niri 里绑到 Mod+Space（见 home/desktop/niri.nix）。没有面板指示器，
   # 切换时顺便用 mako 弹一条通知，方便确认当前是中文还是英文。
   home.packages = [
@@ -83,8 +122,8 @@
   #
   # 这里把 rime 用户目录下所有 home-manager 托管的 symlink（文件名 + 目标）
   # 做 hash 记录，变化时删掉按旧配置编译的 build/ 和旧方案残留，然后重启
-  # ibus-daemon 让它全量重新部署（未登录桌面时 ibus 没在跑，跳过即可，
-  # 下次启动引擎时自然会重新部署）。
+  # ibus-wayland（含 daemon）让它全量重新部署（未登录桌面时服务没在跑，
+  # 跳过即可，下次启动引擎时自然会重新部署）。
   home.activation.rimeIbusRedeploy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     rimeDir="${config.xdg.configHome}/ibus/rime"
     marker="$rimeDir/.hm-config-hash"
@@ -99,9 +138,7 @@
         printf '%s\n' "$newHash" > "$marker"
 
         export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}"
-        if ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -u)" -x ibus-daemon >/dev/null 2>&1; then
-          ${pkgs.ibus}/bin/ibus restart || true
-        fi
+        ${pkgs.systemd}/bin/systemctl --user try-restart ibus-wayland.service || true
       fi
     fi
   '';
