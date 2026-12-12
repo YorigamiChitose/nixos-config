@@ -2,7 +2,7 @@
 {
   programs.kitty = {
     enable = true;
-    themeFile = "Tokyo Night";
+    themeFile = "tokyo_night_night";
 
     settings = {
       font_family = "Maple Mono NF CN";
