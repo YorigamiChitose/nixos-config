@@ -11,8 +11,9 @@
         })
       ];
 
-      # Niri 支持 Wayland text-input；fcitx5 用 Wayland 前端，GTK 应用
-      # 仍由 Home Manager 写入 gtk-im-module=fcitx。
+      # Niri 支持 Wayland text-input；fcitx5 用 Wayland 前端，纯 Wayland 的
+      # GTK/Qt 应用走 text-input 协议。注意本仓库没有设置 GTK_IM_MODULE /
+      # QT_IM_MODULE，XWayland 应用只能退到 XIM。
       waylandFrontend = true;
 
       settings = {
@@ -169,8 +170,43 @@
     '';
   };
 
-  # 清掉之前 luna_pinyin 留下的用户配置。
-  home.activation.removeLunaRime = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    rm -f "$HOME/.local/share/fcitx5/rime/luna_pinyin.custom.yaml"
+  # rime 只按文件 mtime 判断是否需要重新部署，而 nix store 里的文件 mtime
+  # 恒为 1970-01-01，比上一次部署时间更早，所以 home-manager 换掉
+  # default.custom.yaml 后 rime 不会重新部署，会继续跑旧方案（luna_pinyin），
+  # 同时因为新数据源里没有旧方案而报 "missing input schema"。
+  #
+  # 这里把 rime 用户目录下所有 home-manager 托管的 symlink（文件名 + 目标）
+  # 做 hash 记录，变化时删掉按旧配置编译的 build/ 和旧方案残留，然后重启
+  # fcitx5，让它全量重新部署。
+  home.activation.rimeRedeploy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    rimeDir="$HOME/.local/share/fcitx5/rime"
+    marker="$rimeDir/.hm-config-hash"
+
+    if [ -d "$rimeDir" ]; then
+      newHash="$(${pkgs.findutils}/bin/find "$rimeDir" -maxdepth 1 -type l \
+        -printf '%f -> %l\n' | ${pkgs.coreutils}/bin/sort \
+        | ${pkgs.coreutils}/bin/sha256sum | ${pkgs.coreutils}/bin/cut -d' ' -f1)"
+
+      if [ ! -f "$marker" ] || [ "$(${pkgs.coreutils}/bin/cat "$marker")" != "$newHash" ]; then
+        ${pkgs.coreutils}/bin/rm -rf \
+          "$rimeDir/build" \
+          "$rimeDir/luna_pinyin.userdb" \
+          "$rimeDir/user.yaml" \
+          "$rimeDir/sync"
+        printf '%s\n' "$newHash" > "$marker"
+
+        # fcitx4 前端留下的 socket 目录，只在重启前清（运行的 fcitx5 会重建）
+        ${pkgs.coreutils}/bin/rm -rf "$HOME/.config/fcitx"
+
+        export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}"
+        if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+          ${pkgs.systemd}/bin/systemctl --user try-restart fcitx5-daemon.service \
+            || true
+        fi
+      fi
+    fi
+
+    # 早期手工测试 rime 部署时留下的临时目录
+    ${pkgs.coreutils}/bin/rm -rf /tmp/rimetest.* 2>/dev/null || true
   '';
 }
