@@ -19,12 +19,6 @@
     "ahci"
     "sd_mod"
     "sr_mod"
-
-    # VirtualBox 存储控制器改成了 VirtIO；initrd 必须带这些模块，
-    # 否则会一直等待 /dev/disk/by-uuid/... 而看不到磁盘。
-    "virtio_pci"
-    "virtio_blk"
-    "virtio_scsi"
   ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ ];
