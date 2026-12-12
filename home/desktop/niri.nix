@@ -60,12 +60,6 @@
       binds {
           Mod+Shift+Slash { show-hotkey-overlay; }
 
-          // 输入法中/英切换：纯 Wayland 下 ibus 抓不到全局热键，
-          // 由 niri 转发给 ibus-engine-toggle（见 home/desktop/ibus.nix）。
-          // 想换回 Ctrl+Space 就把 Mod 改成 Ctrl+Space，或者直接执行
-          // `ibus engine rime` / `ibus engine xkb:us::eng`。
-          Mod+Space hotkey-overlay-title="Input method: toggle" { spawn "ibus-engine-toggle"; }
-
           Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
           Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
           Mod+Q { close-window; }

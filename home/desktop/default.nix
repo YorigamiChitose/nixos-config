@@ -2,9 +2,7 @@
 {
   imports = [
     ./apps.nix
-    # 临时试用 ibus，要回到 fcitx5 就换回来：
-    # ./fcitx5.nix
-    ./ibus.nix
+    ./fcitx5.nix
     ./fuzzel.nix
     ./kitty.nix
     ./mako.nix
