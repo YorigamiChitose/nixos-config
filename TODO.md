@@ -1,18 +1,41 @@
 # TODO
 
-## 下一步
+## 当前阶段：desktop-vm
 
-### 部署 desktop / nas
+- [x] 定下桌面方案：Niri（Wayland）、VM 用 UEFI、fcitx5 + rime、kitty、Edge
+- [x] 拆出 `modules/desktop/` 与 `home/desktop/`，新增 `.#desktop-vm`
+- [x] `.#desktop-vm` 能完成 `nix build`（含 Niri、Waybar、kitty、fcitx5、Edge）
+- [ ] 在 VM 内执行 `nixos-generate-config`，替换 `hosts/desktop-vm/hardware-configuration.nix`
+- [ ] 准备 `desktop-vm` 的 sops 密钥：
+  - `/var/lib/sops-nix/age-system-desktop-vm.key`（`0600 root:root`）
+  - `~/.config/sops/age/age-user-yori-desktop-vm.key`（`0600 yori`）
+- [ ] VM 内首次 `sudo nixos-rebuild switch --flake .#desktop-vm`
+- [ ] 验证 Niri 会话、fcitx5 + rime、kitty、Edge、音频、网络
+- [ ] 若 Niri 起不来：检查 VirtualBox 的 3D/VMSVGA、`ls /dev/dri`、`dmesg | grep -i drm`
+- [ ] 调整 Niri 键位、Waybar 模块、kitty 字体、Rime 方案与候选词
 
-- [ ] 在目标机执行 `nixos-generate-config`，把 `hardware-configuration.nix` 加进 `hosts/<host>/default.nix`，并按固件补 `boot.loader.*`
-- [ ] 生成该机的系统 age 密钥，把公钥写进 `.sops.yaml` 的 `&<host>`
-- [ ] 把 `&<host>` 加进 `secrets/users/ssh.yaml` 的接收者，执行 `sops updatekeys -y secrets/users/ssh.yaml`
-- [ ] 启用 `.sops.yaml` 中 `secrets/hosts/<host>.yaml` 的 `creation_rule`，填内容后 `sops -e -i`
-- [ ] 填充 `hosts/<host>/packages.nix` 与 `home/hosts/<host>.nix`
+## 后续：desktop 真机
 
-### 密钥维护
+- [ ] 目标机 `nixos-generate-config`，加入 `hosts/desktop/hardware-configuration.nix`
+- [ ] 补 `boot.loader.*`（UEFI 通常 systemd-boot）
+- [ ] `modules/hardware/desktop.nix` 补 GPU/固件/微码
+- [ ] 生成真机系统 age 密钥，把公钥写进 `.sops.yaml` 的 `&desktop`
+- [ ] 把 `&desktop` 加进 `secrets/users/{users,ssh}.yaml` 的接收者，执行 `sops updatekeys -y`
+- [ ] 启用 `.sops.yaml` 中 `secrets/hosts/desktop.yaml` 的 `creation_rule`
+- [ ] 填充 `hosts/desktop/packages.nix`
+- [ ] 真机验证后决定是否保留 `desktop-vm`
 
-- [ ] 离线备份两把 age 私钥，分开存放（`README.md` 的「密码与密钥」有路径与权限）
+## 后续：nas
+
+- [ ] 目标机 `nixos-generate-config`，加入 `hosts/nas/hardware-configuration.nix`
+- [ ] 补 `boot.loader.*`
+- [ ] 生成该机 age 密钥，加入 `.sops.yaml` 与 `secrets/users/ssh.yaml` 接收者
+- [ ] 启用 `secrets/hosts/nas.yaml` 的规则
+- [ ] 填充 `hosts/nas/packages.nix`
+
+## 密钥维护
+
+- [ ] 离线备份两把 WSL age 私钥，分开存放（`README.md` 的「密码与密钥」有路径与权限）
 - [ ] 备份 `git bundle`：`.sops.yaml` 与 `secrets/*.yaml` 只存在于 git
 - [ ] 恢复演练：用备份密钥在临时 HOME 解密 `secrets/users/{users,ssh}.yaml`
 - [ ] 撤销演练：从 `.sops.yaml` 移除某台机的公钥 → `sops updatekeys -y` → 确认解不开 → 恢复
@@ -21,9 +44,13 @@
 ## 已知信息
 
 - 系统 age 密钥在 `/var/lib/sops-nix/age-system-<host>.key`（`600 root:root`），用户 age 密钥在 `~/.config/sops/age/age-user-<user>-<host>.key`（`600`）；两者都在仓库之外，丢失只能按 README「没有 age 密钥」整份重建。
+- `desktop-vm` 的 sops 密钥文件名按 hostname 推导；首次 switch 前必须就位，否则 `neededForUsers` 无法解密，密码与 SSH 配置不会生效。
+- `desktop-vm` 与 `desktop` 共用 `modules/desktop/`、`home/desktop/`；VM 硬件差异只在 `modules/hardware/desktop-vm.nix` 与 `hosts/desktop-vm/`。
+- `hosts/desktop-vm/hardware-configuration.nix` 目前是按 VirtualBox + UEFI + SATA 写的占位，磁盘 UUID/分区号以 VM 内生成结果为准。
+- `microsoft-edge` 是 unfree，`modules/common/base.nix` 的 `allowUnfreePredicate` 按名字放行。
 - `nas` 的 `authorized_keys` 来自 sops 解密结果，因此登录依赖 age 密钥可用；`nas` 有控制台兜底。
 - 部署 `nas` 前必须把它的 age 公钥加进 `secrets/users/ssh.yaml`，否则该机解不开登录公钥。
 - `flakePath` 固定为 `/home/yori/nixos-config`（`home/common/nhx.nix`，供 nixd 求值），仓库换位置需同步修改。
 - `.envrc` 不接入，`rremu` 三个仓库手动 `nix develop`。
 - 版本来源约定：上游开发版走 flake input + `packages.<system>`，26.11 里没有的包才走 `pkgs.unstable`。
-- `desktop` / `nas` 的硬件配置、bootloader、主机级 secret 内容都还是空的。
+- `desktop` 的硬件配置、bootloader、主机级 secret 内容仍然为空。

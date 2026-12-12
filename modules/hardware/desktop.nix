@@ -1,19 +1,6 @@
 { ... }:
 {
-  # 物理机带屏幕：图形/音频基础骨架。
-  # 具体桌面环境、显卡驱动、显示器布局在目标机上再补。
-  services.xserver.enable = true;
-  services.libinput.enable = true;
-
-  hardware.graphics.enable = true;
-
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    pulse.enable = true;
-  };
-
-  networking.networkmanager.enable = true;
-
-  users.users.yori.extraGroups = [ "networkmanager" ];
+  # 真机 desktop 的硬件差异：GPU 驱动、固件、CPU 微码等。
+  # 目前先留空；部署真机时按实际硬件补 hardware-configuration.nix 与本文件，
+  # 不要把这些内容写进 desktop-vm。
 }

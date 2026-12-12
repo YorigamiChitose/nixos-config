@@ -55,6 +55,7 @@
       nixosConfigurations = {
         wsl = mkHost ./hosts/wsl;
         desktop = mkHost ./hosts/desktop;
+        desktop-vm = mkHost ./hosts/desktop-vm;
         nas = mkHost ./hosts/nas;
       };
     };

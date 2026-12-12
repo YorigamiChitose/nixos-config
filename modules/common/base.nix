@@ -2,8 +2,14 @@
 {
   system.stateVersion = "26.05";
 
-  # steel-pty（steelix 终端插件）在 nhx 里标记为 unfree，按名字精确放行。
-  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "steel-pty" ];
+  # steel-pty（steelix 终端插件）在 nhx 里标记为 unfree，
+  # microsoft-edge 只在 desktop 使用，均按名字精确放行。
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "steel-pty"
+      "microsoft-edge"
+    ];
 
   nix.settings = {
     experimental-features = [
