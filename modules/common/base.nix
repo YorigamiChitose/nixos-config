@@ -27,5 +27,13 @@
   };
 
   time.timeZone = "Asia/Shanghai";
+
+  # 界面与提示保持英文（LANG），只把日期、排序、纸张与度量交给中文 locale。
   i18n.defaultLocale = "en_US.UTF-8";
+  i18n.extraLocaleSettings = {
+    LC_TIME = "zh_CN.UTF-8";
+    LC_COLLATE = "zh_CN.UTF-8";
+    LC_PAPER = "zh_CN.UTF-8";
+    LC_MEASUREMENT = "zh_CN.UTF-8";
+  };
 }
