@@ -1,11 +1,15 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
 
     fcitx5 = {
-      addons = with pkgs; [ fcitx5-rime ];
+      addons = [
+        (pkgs.fcitx5-rime.override {
+          rimeDataPkgs = [ pkgs.rime-ice ];
+        })
+      ];
 
       # Niri 支持 Wayland text-input；fcitx5 用 Wayland 前端，GTK 应用
       # 仍由 Home Manager 写入 gtk-im-module=fcitx。
@@ -152,30 +156,21 @@
     };
   };
 
-  # Rime 默认 luna_pinyin 的 zh_hant/zh_hans 没有 reset，默认落在繁体。
-  # 这里把第二项 zh_hans 设为默认，仍然保留切换能力。
-  xdg.dataFile."fcitx5/rime/luna_pinyin.custom.yaml".text = ''
-    patch:
-      switches:
-        - name: ascii_mode
-          reset: 0
-          states: [ 中文, 西文 ]
-          abbrev: [ 中, Ａ ]
-        - name: full_shape
-          states: [ 半角, 全角 ]
-        - options:
-            - zh_hant
-            - zh_hans
-            - zh_hant_hk
-            - zh_hant_tw
-          states:
-            - 傳統漢字
-            - 简化字
-            - 香港字形
-            - 臺灣字形
-          abbrev: [ 漢, 简, 港, 臺 ]
-          reset: 1
-        - name: ascii_punct
-          states: [ 。，, ．， ]
+  # 只使用 rime-ice（雾凇拼音），不再加载 luna_pinyin。
+  # rime-ice 的 default.yaml 被上游改名为 rime_ice_suggestion.yaml，
+  # 这里通过 __include 引入其默认配置，并只保留 rime_ice 一个方案。
+  xdg.dataFile."fcitx5/rime/default.custom.yaml" = {
+    force = true;
+    text = ''
+      patch:
+        __include: rime_ice_suggestion:/
+        schema_list:
+          - schema: rime_ice
+    '';
+  };
+
+  # 清掉之前 luna_pinyin 留下的用户配置。
+  home.activation.removeLunaRime = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    rm -f "$HOME/.local/share/fcitx5/rime/luna_pinyin.custom.yaml"
   '';
 }

@@ -2,7 +2,7 @@
 
 ## 当前阶段：desktop-vm
 
-- [x] 定下桌面方案：Niri（Wayland）、VM 用 UEFI、fcitx5 + rime、kitty、Edge
+- [x] 定下桌面方案：Niri（Wayland）、VM 用 UEFI、fcitx5 + rime-ice、kitty、Edge
 - [x] 拆出 `modules/desktop/` 与 `home/desktop/`，新增 `.#desktop-vm`
 - [x] `.#desktop-vm` 能完成 `nix build`（含 Niri、Waybar、kitty、fcitx5、Edge）
 - [x] 生成 `desktop` / `desktop-vm` 的 age 密钥，公钥写入 `.sops.yaml`，`users.yaml` / `ssh.yaml` 已 `sops updatekeys`
@@ -11,13 +11,13 @@
   - `/var/lib/sops-nix/age-system-desktop-vm.key`（`0600 root:root`）
   - `~/.config/sops/age/age-user-yori-desktop-vm.key`（`0600 yori`）
 - [ ] VM 内首次 `sudo nixos-rebuild switch --flake .#desktop-vm`
-- [ ] 验证 Niri 会话、fcitx5 + rime、kitty、Edge、音频、网络
+- [ ] 验证 Niri 会话、fcitx5 + rime-ice、kitty、Edge、音频、网络
 - [ ] 若 Niri 起不来：检查 VirtualBox 的 3D/VMSVGA、`ls /dev/dri`、`dmesg | grep -i drm`
-- [ ] 调整 Niri 键位、Waybar 模块、kitty 字体、Rime 方案与候选词
+- [ ] 调整 Niri 键位、Waybar 模块、kitty 字体、rime-ice 方案与候选词
 
 ## 桌面配置（已实现，待 VM 验证）
 
-- [x] 输入法默认简体（`luna_pinyin.custom.yaml` 的 `zh_hans reset: 1`）
+- [x] 输入法改用 rime-ice（雾凇拼音），只保留 `rime_ice` 方案，默认简体
 - [x] fcitx5 主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色
 - [x] VM 分辨率 1920x1080；desktop 占位 2560x1440@120
 - [x] Pi 只保留 DeepSeek 官方与阿里云 MaaS 四个模型，`auth.json` 入 sops

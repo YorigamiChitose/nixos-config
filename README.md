@@ -86,7 +86,7 @@
 - 编辑器：`steelix`（Helix 的 Steel 分支），由 flake 输入 `nhx` 生成 `~/.config/helix/` 下的 `config.toml`、`languages.toml`、`init.scm`，`EDITOR` / `VISUAL` 指向 `hx`。语言条目覆盖 Nix、Python、C、C++、Rust，Nix 由 `nixd` 求值本 flake 提供补全与文档；`nixd` 使用的仓库路径在 `home/common/nhx.nix` 中以 `flakePath` 硬编码（`/home/yori/nixos-config`），仓库换位置需同步修改。
 - Steel 插件（nhx 安装到 `~/.local/share/steel/cogs`）：`steel-pty`（终端，`space t o/h/n/s/k`，终端内 `Shift-Tab` 返回、`Ctrl-Esc` 关闭）、`grove`（文件树，`space e` / `space E`）、`oil`（buffer 内文件管理，`space o` 前缀）、`show-keys`（`space K` 显示按键）、`glyph`（图标库）。
 - WSL 专属用户软件：`pi-coding-agent`（来自 unstable）。
-- 桌面（`desktop-vm` / `desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime 输入法（默认简体，主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色），kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行）。VM 分辨率 1920x1080，真机占位 2560x1440@120。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。
+- 桌面（`desktop-vm` / `desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime-ice 输入法（雾凇拼音，默认简体，主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色），kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行）。VM 分辨率 1920x1080，真机占位 2560x1440@120。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。
 - Pi coding agent：所有 yori 主机安装（`pkgs.unstable.pi-coding-agent`），只保留 DeepSeek 官方（`deepseek-flash`、`deepseek-v4-pro`）和阿里云 MaaS（`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`）。API key 在 `secrets/users/pi.yaml`，`models.json` / `settings.json` 由 `home/users/yori/pi/` 管理；`settings.json` 以仓库优先 merge，保留 pi 的运行时键。
 - `test` 专属用户软件：无。
 
@@ -144,7 +144,7 @@ sops secrets/users/ssh.yaml
 - NixOS-WSL：`release-26.11`
 - `nhx`：flake 输入，URL 锁定在具体 rev；其 `nixpkgs` 设为 `follows`。编辑器配置由它生成。
 - `sops-nix`：flake 输入，负责 activation 阶段的 secret 解密。
-- 桌面：Niri、kitty、waybar、fuzzel、mako、fcitx5 + rime 均取自 26.11；Edge 使用 nixpkgs 的 `microsoft-edge`（unfree，`modules/common/base.nix` 按名字放行）。
+- 桌面：Niri、kitty、waybar、fuzzel、mako、fcitx5 + rime-ice 均取自 26.11；Edge 使用 nixpkgs 的 `microsoft-edge`（unfree，`modules/common/base.nix` 按名字放行）。
 - `steelix`：nixpkgs 的 `pkgs.steelix`（Helix `steel-event-system` 分支 + `steel,git`）。nixpkgs 的 steelix runtime 只含 grammars/queries，`home/common/nhx.nix` 另行拼一个带 themes 与 tutor 的 runtime 并重新包装 `hx`。
 - `steel-pty`：nhx 标记为 unfree，`modules/common/base.nix` 按名字放行；Rust cdylib 无二进制缓存，首次 switch 需本地编译。
 - `fastfetch`、`typst`：取自 26.11（分别 2.71.0 / 0.15.1）。
@@ -182,7 +182,7 @@ Windows 上的 VirtualBox 测试机，flake 属性 `.#desktop-vm`。它与 `desk
    - `~/.config/sops/age/age-user-yori-desktop-vm.key`（`0600 yori`）
    测试阶段可以复制 wsl 的两把私钥并改名；真机 `desktop` 再生成独立密钥。
 4. `sudo nixos-rebuild switch --flake .#desktop-vm`。
-5. 验证：Niri 会话、fcitx5 + rime、kitty、Edge、音频、网络。若 Niri 起不来，先检查 `ls /dev/dri` 与 `dmesg | grep -i -E 'drm|vbox|vmwgfx'`。
+5. 验证：Niri 会话、fcitx5 + rime-ice、kitty、Edge、音频、网络。若 Niri 起不来，先检查 `ls /dev/dri` 与 `dmesg | grep -i -E 'drm|vbox|vmwgfx'`。
 
 ## 构建与切换
 
