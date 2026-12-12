@@ -13,8 +13,13 @@
     settings.mainBar = {
       layer = "top";
       position = "top";
-      height = 30;
-      spacing = 4;
+      height = 34;
+      spacing = 6;
+
+      # 浮动条：四周留白 + 圆角，和 #1a1b26 的壁纸背景区分开。
+      margin-top = 6;
+      margin-left = 8;
+      margin-right = 8;
 
       modules-left = [
         "niri/workspaces"
@@ -22,39 +27,97 @@
       ];
       modules-center = [ "clock" ];
       modules-right = [
+        "custom/ime"
         "pulseaudio"
         "network"
+        "cpu"
+        "memory"
         "tray"
       ];
 
       "niri/workspaces" = {
         format = "{index}";
+        tooltip = false;
       };
 
       "niri/window" = {
         format = "{title}";
-        max-length = 60;
+        max-length = 50;
+        tooltip = false;
       };
 
       clock = {
         format = "{:%H:%M}";
-        tooltip-format = "<tt>{calendar}</tt>";
+        format-alt = "{:%m-%d %a}";
+        tooltip-format = "<tt><small>{calendar}</small></tt>";
+        calendar = {
+          mode = "month";
+          mode-mon-col = 3;
+          weeks-pos = "right";
+          on-scroll = 1;
+          format = {
+            months = "<span color='#7aa2f7'><b>{}</b></span>";
+            days = "<span color='#c0caf5'>{}</span>";
+            weeks = "<span color='#565f89'><b>W{}</b></span>";
+            weekdays = "<span color='#7dcfff'><b>{}</b></span>";
+            today = "<span color='#9ece6a'><b><u>{}</u></b></span>";
+          };
+        };
+      };
+
+      # fcitx5-remote: 0=关闭 1=英文 2=中文。点一下切换。
+      "custom/ime" = {
+        exec = "fcitx5-remote | sed 's/^2$/中/; s/^1$/EN/; s/^0$/关/'";
+        interval = 1;
+        tooltip = false;
+        on-click = "fcitx5-remote -t";
       };
 
       pulseaudio = {
-        format = "{volume}%";
-        format-muted = "muted";
+        format = "{icon} {volume}%";
+        format-muted = " muted";
+        format-icons = [
+          ""
+          ""
+          ""
+        ];
+        scroll-step = 5;
         on-click = "pavucontrol";
+        on-click-right = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
       };
 
       network = {
-        format-wifi = "wifi {essid}";
-        format-ethernet = "eth";
-        format-disconnected = "offline";
-        tooltip-format = "{ifname}";
+        format-wifi = "{icon} {essid}";
+        format-ethernet = " LAN";
+        format-disconnected = " offline";
+        format-icons = [
+          ""
+          ""
+          ""
+          ""
+        ];
+        tooltip-format-wifi = "{essid} ({signalStrength}%)\n{ipaddr}/{cidr}";
+        tooltip-format-ethernet = "{ifname}\n{ipaddr}/{cidr}";
+        tooltip-format-disconnected = "disconnected";
+        on-click = "kitty nmtui";
       };
 
-      tray.spacing = 8;
+      cpu = {
+        format = "CPU {usage}%";
+        interval = 3;
+        tooltip = false;
+      };
+
+      memory = {
+        format = "MEM {percentage}%";
+        tooltip-format = "{used:0.1f}G / {total:0.1f}G";
+        interval = 5;
+      };
+
+      tray = {
+        spacing = 8;
+        icon-size = 16;
+      };
     };
 
     style = ''
@@ -67,29 +130,113 @@
       }
 
       window#waybar {
-        background: rgba(26, 27, 38, 0.92);
+        background: rgba(31, 35, 53, 0.96);
         color: #c0caf5;
+        border: 1px solid rgba(122, 162, 247, 0.35);
+        border-radius: 14px;
+      }
+
+      .modules-left,
+      .modules-center,
+      .modules-right {
+        padding: 0 6px;
       }
 
       #workspaces button {
-        padding: 0 6px;
+        padding: 0 9px;
+        margin: 5px 2px;
+        min-width: 18px;
+        border-radius: 8px;
+        background: #292e42;
         color: #565f89;
       }
 
-      #workspaces button.active {
-        color: #7aa2f7;
+      #workspaces button:hover {
+        background: #3b4261;
+        color: #c0caf5;
       }
 
-      #clock,
-      #pulseaudio,
-      #network,
-      #tray {
-        padding: 0 10px;
+      #workspaces button.active {
+        background: #7aa2f7;
+        color: #1a1b26;
+        font-weight: bold;
+      }
+
+      #workspaces button.urgent {
+        background: #f7768e;
+        color: #1a1b26;
       }
 
       #window {
+        margin: 5px 4px;
         padding: 0 10px;
+        border-radius: 8px;
+        background: #292e42;
         color: #a9b1d6;
+      }
+
+      #clock,
+      #custom-ime,
+      #pulseaudio,
+      #network,
+      #cpu,
+      #memory,
+      #tray {
+        margin: 5px 2px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: #292e42;
+        color: #c0caf5;
+      }
+
+      #clock {
+        color: #7dcfff;
+      }
+
+      #custom-ime {
+        color: #9ece6a;
+        font-weight: bold;
+      }
+
+      #pulseaudio:hover,
+      #network:hover,
+      #cpu:hover,
+      #memory:hover {
+        background: #3b4261;
+      }
+
+      #pulseaudio.muted {
+        color: #f7768e;
+      }
+
+      #network.disconnected {
+        color: #f7768e;
+      }
+
+      #cpu.warning,
+      #memory.warning {
+        color: #e0af68;
+      }
+
+      #cpu.critical,
+      #memory.critical {
+        color: #f7768e;
+      }
+
+      tooltip {
+        background: #1f2335;
+        border: 1px solid #7aa2f7;
+        border-radius: 8px;
+      }
+
+      tooltip label {
+        color: #c0caf5;
+      }
+
+      #tray menu {
+        background: #1f2335;
+        border: 1px solid #3b4261;
+        border-radius: 8px;
       }
     '';
   };
