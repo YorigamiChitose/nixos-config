@@ -183,14 +183,18 @@
     '';
   };
 
-  # rime 只按文件 mtime 判断是否需要重新部署，而 nix store 里的文件 mtime
-  # 恒为 1970-01-01，比上一次部署时间更早，所以 home-manager 换掉
-  # default.custom.yaml 后 rime 不会重新部署，会继续跑旧方案（luna_pinyin），
-  # 同时因为新数据源里没有旧方案而报 "missing input schema"。
+  # rime 通过 DetectModifications 判断要不要重新部署：它取用户目录和共享
+  # 目录里最新的 *.yaml mtime，和 user.yaml 里的 var/last_build_time 比较。
+  # nix store 里的文件 mtime 恒为 1970-01-01，比 last_build_time 还早，
+  # 所以 home-manager 换掉 default.custom.yaml 后 rime 会认为“没变化”，
+  # 继续用 build/ 里旧配置编译出来的 default.yaml（旧方案列表），并报
+  # "missing input schema"。
   #
-  # 这里把 rime 用户目录下所有 home-manager 托管的 symlink（文件名 + 目标）
-  # 做 hash 记录，变化时删掉按旧配置编译的 build/ 和旧方案残留，然后重启
-  # fcitx5，让它全量重新部署。
+  # 这里把 rime 用户目录下 home-manager 托管的 symlink（文件名 + 目标）做
+  # hash 记录；变化时删掉：
+  #   - build/     旧配置编译出的方案列表和词典，必须丢掉
+  #   - user.yaml  last_build_time 归零，下一次启动才会重新检测到变化
+  # 然后重启 fcitx5，让它全量重新部署。
   home.activation.rimeRedeploy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     rimeDir="$HOME/.local/share/fcitx5/rime"
     marker="$rimeDir/.hm-config-hash"
@@ -201,15 +205,8 @@
         | ${pkgs.coreutils}/bin/sha256sum | ${pkgs.coreutils}/bin/cut -d' ' -f1)"
 
       if [ ! -f "$marker" ] || [ "$(${pkgs.coreutils}/bin/cat "$marker")" != "$newHash" ]; then
-        ${pkgs.coreutils}/bin/rm -rf \
-          "$rimeDir/build" \
-          "$rimeDir/luna_pinyin.userdb" \
-          "$rimeDir/user.yaml" \
-          "$rimeDir/sync"
+        ${pkgs.coreutils}/bin/rm -rf "$rimeDir/build" "$rimeDir/user.yaml"
         printf '%s\n' "$newHash" > "$marker"
-
-        # fcitx4 前端留下的 socket 目录，只在重启前清（运行的 fcitx5 会重建）
-        ${pkgs.coreutils}/bin/rm -rf "$HOME/.config/fcitx"
 
         export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}"
         if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
@@ -218,8 +215,5 @@
         fi
       fi
     fi
-
-    # 早期手工测试 rime 部署时留下的临时目录
-    ${pkgs.coreutils}/bin/rm -rf /tmp/rimetest.* 2>/dev/null || true
   '';
 }
