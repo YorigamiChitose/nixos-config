@@ -2,6 +2,7 @@
 {
   imports = [
     ./development.nix
+    ./eza.nix
     ./fish.nix
     ./nhx.nix
     ./packages.nix
