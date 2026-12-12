@@ -36,7 +36,9 @@
   };
 
   # 用 dconf 预设引擎列表，免得每次登录都去 ibus-setup 里手动添加 rime。
-  # 中文/英文用 Super+space（或 Control+space）切换。
+  # 中文/英文切换见下面的 ibus-engine-toggle：纯 Wayland 下 ibus 自己
+  # 抓不到全局热键（Super+space / Ctrl+space 只对 XWayland 生效），
+  # 所以要由合成器把按键转给它。
   dconf.settings = {
     "desktop/ibus/general" = {
       preload-engines = [
@@ -50,6 +52,30 @@
       use-system-keyboard-layout = true;
     };
   };
+
+  # niri 里绑到 Mod+Space（见 home/desktop/niri.nix）。没有面板指示器，
+  # 切换时顺便用 mako 弹一条通知，方便确认当前是中文还是英文。
+  home.packages = [
+    (pkgs.writeShellApplication {
+      name = "ibus-engine-toggle";
+      runtimeInputs = [
+        pkgs.ibus
+        pkgs.libnotify
+      ];
+      text = ''
+        case "$(ibus engine)" in
+          rime)
+            ibus engine xkb:us::eng
+            notify-send -a ibus -t 800 "IME: English"
+            ;;
+          *)
+            ibus engine rime
+            notify-send -a ibus -t 800 "IME: 中文 (rime-ice)"
+            ;;
+        esac
+      '';
+    })
+  ];
 
   # rime 只按文件 mtime 判断是否需要重新部署，而 nix store 里的文件 mtime
   # 恒为 1970-01-01，比上一次部署时间更早，所以 home-manager 换掉配置后
