@@ -29,6 +29,10 @@ creation_rules:
   # - path_regex: ^secrets/hosts/nas\.yaml$
   #   key_groups: [{ age: [*nas] }]
 
+  # Pi agent 的 API key：只给各 host 上 yori 的用户级密钥。
+  - path_regex: ^secrets/users/pi\.yaml$
+    key_groups: [{ age: [*yori, *yori-desktop, *yori-desktop-vm] }]
+
   # 登录用 SSH 私钥：每台 host 的系统密钥保留 root 恢复路径，
   # 各 host 上 yori 的用户级密钥供 Home Manager 解密。
   - path_regex: ^secrets/users/ssh\.yaml$

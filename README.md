@@ -86,7 +86,8 @@
 - 编辑器：`steelix`（Helix 的 Steel 分支），由 flake 输入 `nhx` 生成 `~/.config/helix/` 下的 `config.toml`、`languages.toml`、`init.scm`，`EDITOR` / `VISUAL` 指向 `hx`。语言条目覆盖 Nix、Python、C、C++、Rust，Nix 由 `nixd` 求值本 flake 提供补全与文档；`nixd` 使用的仓库路径在 `home/common/nhx.nix` 中以 `flakePath` 硬编码（`/home/yori/nixos-config`），仓库换位置需同步修改。
 - Steel 插件（nhx 安装到 `~/.local/share/steel/cogs`）：`steel-pty`（终端，`space t o/h/n/s/k`，终端内 `Shift-Tab` 返回、`Ctrl-Esc` 关闭）、`grove`（文件树，`space e` / `space E`）、`oil`（buffer 内文件管理，`space o` 前缀）、`show-keys`（`space K` 显示按键）、`glyph`（图标库）。
 - WSL 专属用户软件：`pi-coding-agent`（来自 unstable）。
-- 桌面（`desktop-vm` / `desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime 输入法，kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行）。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。
+- 桌面（`desktop-vm` / `desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime 输入法（默认简体，主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色），kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行）。VM 分辨率 1920x1080，真机占位 2560x1440@120。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。
+- Pi coding agent：所有 yori 主机安装（`pkgs.unstable.pi-coding-agent`），只保留 DeepSeek 官方（`deepseek-flash`、`deepseek-v4-pro`）和阿里云 MaaS（`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`）。API key 在 `secrets/users/pi.yaml`，`models.json` / `settings.json` 由 `home/users/yori/pi/` 管理；`settings.json` 以仓库优先 merge，保留 pi 的运行时键。
 - `test` 专属用户软件：无。
 
 ## 密码与密钥
@@ -105,6 +106,7 @@ sops 文件与消费方：
 | `secrets/users/users.yaml` | `yori-password`、`test-password` | `/run/secrets-for-users/<name>`（0400） | `hashedPasswordFile` |
 | `secrets/users/ssh.yaml` | `id_ed25519`、`id_ed25519.pub` | `~/.ssh/id_ed25519`（0600）、`~/.ssh/id_ed25519.pub`（0644） | ssh / git |
 | `secrets/users/ssh.yaml` | `authorized_keys` | `/run/secrets/ssh/authorized_keys-yori`（0400） | `services.openssh.authorizedKeysFiles`（nas） |
+| `secrets/users/pi.yaml` | `auth.json` | `~/.pi/agent/auth.json`（0600） | pi 的 DeepSeek / Aliyun MaaS API key |
 
 `desktop` 与 `desktop-vm` 的 age 公钥已写入 `.sops.yaml`，`users.yaml` 与 `ssh.yaml` 也已通过 `sops updatekeys` 加入对应接收者。私钥暂存在 WSL 的 `~/nixos-keys/`，部署时复制到目标路径：
 

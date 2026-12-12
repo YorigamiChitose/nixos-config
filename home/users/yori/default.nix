@@ -6,6 +6,7 @@
     ./fish.nix
     ./git.nix
     ./packages.nix
+    ./pi.nix
     ./ssh.nix
   ];
 

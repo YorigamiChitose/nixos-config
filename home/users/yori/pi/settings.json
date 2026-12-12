@@ -1,0 +1,10 @@
+{
+  "defaultProvider": "aliyun-maas",
+  "defaultModel": "deepseek-v4.1-flash-1017",
+  "skills": [
+    "skills"
+  ],
+  "enableSkillCommands": true,
+  "defaultThinkingLevel": "low",
+  "hideThinkingBlock": false
+}

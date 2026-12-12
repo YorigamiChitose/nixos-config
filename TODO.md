@@ -15,6 +15,17 @@
 - [ ] 若 Niri 起不来：检查 VirtualBox 的 3D/VMSVGA、`ls /dev/dri`、`dmesg | grep -i drm`
 - [ ] 调整 Niri 键位、Waybar 模块、kitty 字体、Rime 方案与候选词
 
+## 桌面配置（已实现，待 VM 验证）
+
+- [x] 输入法默认简体（`luna_pinyin.custom.yaml` 的 `zh_hans reset: 1`）
+- [x] fcitx5 主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色
+- [x] VM 分辨率 1920x1080；desktop 占位 2560x1440@120
+- [x] Pi 只保留 DeepSeek 官方与阿里云 MaaS 四个模型，`auth.json` 入 sops
+- [x] Pi 的 `models.json` / `settings.json` 由 Nix 管理，`settings.json` 以仓库优先 merge
+- [ ] VM 内验证输入法默认简体、主题外观、1920x1080
+- [ ] 真机 desktop 填 `niri msg outputs` 的实际 connector 和刷新率
+- [ ] 轮换 DeepSeek / Aliyun API key（迁移前是明文）
+
 ## 后续：desktop 真机
 
 - [ ] 目标机 `nixos-generate-config`，加入 `hosts/desktop/hardware-configuration.nix`
@@ -47,6 +58,7 @@
 
 - 系统 age 密钥在 `/var/lib/sops-nix/age-system-<host>.key`（`600 root:root`），用户 age 密钥在 `~/.config/sops/age/age-user-<user>-<host>.key`（`600`）；两者都在仓库之外，丢失只能按 README「没有 age 密钥」整份重建。
 - `desktop-vm` 的 sops 密钥文件名按 hostname 推导；首次 switch 前必须就位，否则 `neededForUsers` 无法解密，密码与 SSH 配置不会生效。
+- Pi 的 API key 只存在 `secrets/users/pi.yaml`（接收者为各 host 的 yori 用户密钥）；`~/.pi/agent/models.json` 不含 key，`settings.json` 由仓库优先 merge，`modules.json` 已废弃并删除。
 - `desktop` / `desktop-vm` 的 age 私钥暂存在 WSL 的 `~/nixos-keys/`（`700` 目录，`600` 文件），公钥已进 `.sops.yaml`；部署时复制到 README 表格中的目标路径。
 - `desktop-vm` 与 `desktop` 共用 `modules/desktop/`、`home/desktop/`；VM 硬件差异只在 `modules/hardware/desktop-vm.nix` 与 `hosts/desktop-vm/`。
 - `hosts/desktop-vm/hardware-configuration.nix` 目前是按 VirtualBox + UEFI + SATA 写的占位，磁盘 UUID/分区号以 VM 内生成结果为准。
