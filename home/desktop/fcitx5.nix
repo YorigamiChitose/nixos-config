@@ -160,6 +160,12 @@
   # 只使用 rime-ice（雾凇拼音），不再加载 luna_pinyin。
   # rime-ice 的 default.yaml 被上游改名为 rime_ice_suggestion.yaml，
   # 这里通过 __include 引入其默认配置，并只保留 rime_ice 一个方案。
+  #
+  # 翻页键改用 [ ]：rime-ice 默认把 [ ] 给「以词定字」的 lua_processor，
+  # 它排在 key_binder 之前会先吃掉按键，所以同时把以词定字挪到 Control+[ ]。
+  # 注意 bindings 的追加要写成嵌套的 `key_binder: bindings/+:`，写成扁平的
+  # `key_binder/bindings/+:` 会把 rime-ice 自带的 Tab 光标、减号/等号翻页、
+  # Control+Shift+3/4 等绑定整段替换掉。
   xdg.dataFile."fcitx5/rime/default.custom.yaml" = {
     force = true;
     text = ''
@@ -167,6 +173,13 @@
         __include: rime_ice_suggestion:/
         schema_list:
           - schema: rime_ice
+
+        key_binder:
+          select_first_character: "Control+bracketleft"
+          select_last_character: "Control+bracketright"
+          bindings/+:
+            - { when: has_menu, accept: bracketleft, send: Page_Up }
+            - { when: has_menu, accept: bracketright, send: Page_Down }
     '';
   };
 
