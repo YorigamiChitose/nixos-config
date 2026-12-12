@@ -5,8 +5,9 @@
 - [x] 定下桌面方案：Niri（Wayland）、VM 用 UEFI、fcitx5 + rime、kitty、Edge
 - [x] 拆出 `modules/desktop/` 与 `home/desktop/`，新增 `.#desktop-vm`
 - [x] `.#desktop-vm` 能完成 `nix build`（含 Niri、Waybar、kitty、fcitx5、Edge）
+- [x] 生成 `desktop` / `desktop-vm` 的 age 密钥，公钥写入 `.sops.yaml`，`users.yaml` / `ssh.yaml` 已 `sops updatekeys`
 - [ ] 在 VM 内执行 `nixos-generate-config`，替换 `hosts/desktop-vm/hardware-configuration.nix`
-- [ ] 准备 `desktop-vm` 的 sops 密钥：
+- [ ] 把 `~/nixos-keys/desktop-vm/*.key` 安装到 VM 目标路径：
   - `/var/lib/sops-nix/age-system-desktop-vm.key`（`0600 root:root`）
   - `~/.config/sops/age/age-user-yori-desktop-vm.key`（`0600 yori`）
 - [ ] VM 内首次 `sudo nixos-rebuild switch --flake .#desktop-vm`
@@ -19,9 +20,10 @@
 - [ ] 目标机 `nixos-generate-config`，加入 `hosts/desktop/hardware-configuration.nix`
 - [ ] 补 `boot.loader.*`（UEFI 通常 systemd-boot）
 - [ ] `modules/hardware/desktop.nix` 补 GPU/固件/微码
-- [ ] 生成真机系统 age 密钥，把公钥写进 `.sops.yaml` 的 `&desktop`
-- [ ] 把 `&desktop` 加进 `secrets/users/{users,ssh}.yaml` 的接收者，执行 `sops updatekeys -y`
-- [ ] 启用 `.sops.yaml` 中 `secrets/hosts/desktop.yaml` 的 `creation_rule`
+- [x] 生成 `desktop` 的系统级与用户级 age 密钥，公钥写入 `.sops.yaml`
+- [x] 把 `&desktop` 加进 `secrets/users/{users,ssh}.yaml` 的接收者，执行 `sops updatekeys -y`
+- [x] 启用 `.sops.yaml` 中 `secrets/hosts/desktop.yaml` 的 `creation_rule`
+- [ ] 把 `~/nixos-keys/desktop/*.key` 安装到真机目标路径
 - [ ] 填充 `hosts/desktop/packages.nix`
 - [ ] 真机验证后决定是否保留 `desktop-vm`
 
@@ -45,6 +47,7 @@
 
 - 系统 age 密钥在 `/var/lib/sops-nix/age-system-<host>.key`（`600 root:root`），用户 age 密钥在 `~/.config/sops/age/age-user-<user>-<host>.key`（`600`）；两者都在仓库之外，丢失只能按 README「没有 age 密钥」整份重建。
 - `desktop-vm` 的 sops 密钥文件名按 hostname 推导；首次 switch 前必须就位，否则 `neededForUsers` 无法解密，密码与 SSH 配置不会生效。
+- `desktop` / `desktop-vm` 的 age 私钥暂存在 WSL 的 `~/nixos-keys/`（`700` 目录，`600` 文件），公钥已进 `.sops.yaml`；部署时复制到 README 表格中的目标路径。
 - `desktop-vm` 与 `desktop` 共用 `modules/desktop/`、`home/desktop/`；VM 硬件差异只在 `modules/hardware/desktop-vm.nix` 与 `hosts/desktop-vm/`。
 - `hosts/desktop-vm/hardware-configuration.nix` 目前是按 VirtualBox + UEFI + SATA 写的占位，磁盘 UUID/分区号以 VM 内生成结果为准。
 - `microsoft-edge` 是 unfree，`modules/common/base.nix` 的 `allowUnfreePredicate` 按名字放行。

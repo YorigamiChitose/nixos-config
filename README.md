@@ -106,6 +106,15 @@ sops 文件与消费方：
 | `secrets/users/ssh.yaml` | `id_ed25519`、`id_ed25519.pub` | `~/.ssh/id_ed25519`（0600）、`~/.ssh/id_ed25519.pub`（0644） | ssh / git |
 | `secrets/users/ssh.yaml` | `authorized_keys` | `/run/secrets/ssh/authorized_keys-yori`（0400） | `services.openssh.authorizedKeysFiles`（nas） |
 
+`desktop` 与 `desktop-vm` 的 age 公钥已写入 `.sops.yaml`，`users.yaml` 与 `ssh.yaml` 也已通过 `sops updatekeys` 加入对应接收者。私钥暂存在 WSL 的 `~/nixos-keys/`，部署时复制到目标路径：
+
+| 主机 | 系统级私钥目标 | 用户级私钥目标 |
+| --- | --- | --- |
+| `desktop` | `/var/lib/sops-nix/age-system-desktop.key` | `~/.config/sops/age/age-user-yori-desktop.key` |
+| `desktop-vm` | `/var/lib/sops-nix/age-system-desktop-vm.key` | `~/.config/sops/age/age-user-yori-desktop-vm.key` |
+
+两把私钥都必须权限 `0600`，系统级归 `root:root`，用户级归 `yori`，并离线备份。
+
 日常操作：
 
 ```bash
