@@ -49,7 +49,7 @@
           Metadata = {
             Name = "monospace-dark";
             Version = "1";
-            Author = "nori";
+            Author = "yori";
             Description = "Monospace dark theme with rounded corners";
             ScaleWithDPI = "True";
           };

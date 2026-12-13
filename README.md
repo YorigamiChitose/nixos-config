@@ -31,7 +31,7 @@
 ├── README.md
 ├── TODO.md
 ├── secrets/
-│   ├── users/           # users.yaml（密码哈希）、ssh.yaml（登录密钥对）
+│   ├── users/           # users.yaml（密码哈希）、ssh.yaml（登录密钥对）、pi.yaml（pi API key）
 │   └── hosts/           # 每台主机专属 secret（wsl 待用，desktop/nas 为占位）
 ├── hosts/<host>/        # 主机组合入口 + 本机系统软件
 ├── modules/
@@ -176,7 +176,7 @@ Windows 上的 VirtualBox 测试机，flake 属性 `.#desktop-vm`。它与 `desk
 首次部署：
 
 1. 在 VirtualBox 里用 UEFI 安装 NixOS，把仓库 clone 到 `/home/yori/nixos-config`。若 systemd-boot 写入 EFI 变量失败，把 `hosts/desktop-vm/default.nix` 里的 `boot.loader.efi.canTouchEfiVariables` 改为 `false`。
-2. 在 VM 内执行 `sudo nixos-generate-config --show-hardware-config`，用输出替换 `hosts/desktop-vm/hardware-configuration.nix`（当前文件是按 `/dev/sda1` + `/dev/sda2` 写的占位）。
+2. 在 VM 内执行 `sudo nixos-generate-config --show-hardware-config`，用输出替换 `hosts/desktop-vm/hardware-configuration.nix`。仓库里已经提交了 desktop-vm 的实际 UUID；重装系统后需要重新生成。
 3. 准备 sops 密钥，hostname 为 `desktop-vm`：
    - `/var/lib/sops-nix/age-system-desktop-vm.key`（`0600 root:root`）
    - `~/.config/sops/age/age-user-yori-desktop-vm.key`（`0600 yori`）
