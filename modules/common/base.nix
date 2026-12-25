@@ -2,12 +2,13 @@
 {
   system.stateVersion = "26.05";
 
-  # steel-pty（steelix 终端插件）在 nhx 里标记为 unfree；microsoft-edge 只在 desktop 用。
+  # steel-pty（steelix 终端插件）在 nhx 里标记为 unfree；microsoft-edge 与 vscode 只在 desktop 用。
   nixpkgs.config.allowUnfreePredicate =
     pkg:
     builtins.elem (lib.getName pkg) [
       "steel-pty"
       "microsoft-edge"
+      "vscode"
     ];
 
   nix.settings = {

@@ -5,6 +5,7 @@
     latest.go-musicfox
     microsoft-edge
     prismlauncher
+    vscode
   ];
 
   # waybar tray 里的 fcitx 等 SNI 图标是 Adwaita 的 symbolic 图标，
