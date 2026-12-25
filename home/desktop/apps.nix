@@ -2,8 +2,9 @@
 {
   # 桌面专属用户级应用。系统级工具放在 modules/desktop/apps.nix。
   home.packages = with pkgs; [
-    unstable.go-musicfox
+    latest.go-musicfox
     microsoft-edge
+    prismlauncher
   ];
 
   # 补一个图标主题：waybar tray 里 fcitx 等 SNI 图标用的是 Adwaita 的

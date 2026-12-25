@@ -29,8 +29,9 @@
 ├── .sops.yaml           # age 接收者与按路径的加密规则
 ├── README.md
 ├── doc/                 # 使用文档（niri 完整快捷键等）
+├── pkgs/                # 仓库内自行维护的软件包
 ├── secrets/
-│   ├── users/           # users.yaml（密码哈希）、ssh.yaml（登录密钥对）、pi.yaml（pi API key）
+│   ├── users/           # users.yaml（密码哈希）、ssh.yaml（登录密钥对）、pi.yaml、clashix.yaml
 │   └── hosts/           # 每台主机专属 secret（wsl 待用，desktop/nas 为占位）
 ├── hosts/<host>/        # 主机组合入口 + 本机系统软件
 ├── modules/
@@ -75,6 +76,7 @@
 | 仅某个用户需要的软件 | `home/users/<user>/packages.nix` |
 | 仅某类硬件需要的用户配置 | `home/hosts/<host>.nix` |
 | nixpkgs-unstable 提供的稳定包 | `pkgs.unstable.<name>` |
+| 仓库内自行维护的最新版软件 | `pkgs/latest/<name>` |
 
 当前包含：
 
@@ -84,9 +86,35 @@
 - 用户通用开发环境：Python、C/C++、LSP、`direnv` + `nix-direnv`（`yori`）、`gh`（`yori`）。Rust 工具链由 `rustup` 按项目安装，nixpkgs 只提供 `rust-analyzer`。
 - 编辑器：`steelix`（Helix 的 Steel 分支），由 flake 输入 `nhx` 生成 `~/.config/helix/` 下的 `config.toml`、`languages.toml`、`init.scm`，`EDITOR` / `VISUAL` 指向 `hx`。语言条目覆盖 Nix、Python、C、C++、Rust，Nix 由 `nixd` 求值本 flake 提供补全与文档；`nixd` 使用的仓库路径在 `home/common/nhx.nix` 中以 `flakePath` 硬编码（`/home/yori/nixos-config`），仓库换位置需同步修改。
 - Steel 插件（nhx 安装到 `~/.local/share/steel/cogs`）：`steel-pty`（终端，`space t o/h/n/s/k`，终端内 `Shift-Tab` 返回、`Ctrl-Esc` 关闭）、`grove`（文件树，`space e` / `space E`）、`oil`（buffer 内文件管理，`space o` 前缀）、`show-keys`（`space K` 显示按键）、`glyph`（图标库）。
-- 桌面（`desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime-ice 输入法（雾凇拼音，默认简体，主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色），kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行），Clash Verge Rev（mihomo 内核），go-musicfox（网易云音乐 TUI，来自 `nixpkgs-unstable`）。当前设备 Acer Swift SF313-53 内屏为 `eDP-1` 2256x1504@59.999、1.5 倍缩放。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。完整键位表见 [`doc/niri-keybindings.md`](doc/niri-keybindings.md)。
+- 桌面（`desktop`）：Niri（Wayland）+ greetd/tuigreet，fcitx5 + rime-ice 输入法（雾凇拼音，默认简体，主题 `monospace-dark`：Maple Mono NF CN、圆角、暗色），kitty、waybar、fuzzel、mako、swaybg/swaylock，Edge（unfree，按名字放行），Clashix（声明式 Mihomo + Web 面板），go-musicfox（网易云音乐 TUI，自行维护到 5.4.0），PrismLauncher（Minecraft 启动器）。当前设备 Acer Swift SF313-53 内屏为 `eDP-1` 2256x1504@59.999、1.5 倍缩放。系统层在 `modules/desktop/`，用户层在 `home/desktop/`。完整键位表见 [`doc/niri-keybindings.md`](doc/niri-keybindings.md)。
 - Pi coding agent：所有 yori 主机安装（`pkgs.unstable.pi-coding-agent`），只保留 DeepSeek 官方（`deepseek-flash`、`deepseek-v4-pro`）和阿里云 MaaS（`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`）。API key 在 `secrets/users/pi.yaml`，`models.json` / `settings.json` 由 `home/users/yori/pi/` 管理；`settings.json` 以仓库优先 merge，保留 pi 的运行时键。
 - `test` 专属用户软件：无。
+
+## Clashix
+
+桌面使用 `programs.clashix` 运行声明式 Mihomo：
+
+- mixed 端口 `7890`，HTTP `7891`，SOCKS5 `7892`
+- 控制器 `127.0.0.1:9090`
+- Zashboard 面板 `http://127.0.0.1:8080`，只绑定本机
+- 默认启动代理，但 TUN 默认关闭
+- TUN 状态保存在 `/run/clashix/tun-enabled`，重启后回到 TUN 关闭
+- Waybar 的 `custom/clashix` 显示 `PROXY` / `TUN` / `OFF`
+  - 左键：切换 TUN
+  - 右键：打开面板
+  - 中键：重启 Clashix
+- TUN 切换后已经打开的 Edge 需要完全退出再重开；新启动的 Edge 会使用当前路由
+
+订阅 URL 和控制器 secret 存放在 `secrets/users/clashix.yaml`，由 sops 解密到 `/run/secrets/clashix/`。`clashix-subscription.timer` 每天从 sops 中的 URL 拉取订阅并保留 TUN 当前状态。
+
+手动刷新订阅：
+
+```bash
+sudo systemctl start clashix-update
+journalctl -u clashix-update -b -n 20 --no-pager
+```
+
+成功后 `clashix.service` 会自动重启，TUN 状态保持不变。
 
 ## 密码与密钥
 
@@ -105,6 +133,7 @@ sops 文件与消费方：
 | `secrets/users/ssh.yaml` | `id_ed25519`、`id_ed25519.pub` | `~/.ssh/id_ed25519`（0600）、`~/.ssh/id_ed25519.pub`（0644） | ssh / git |
 | `secrets/users/ssh.yaml` | `authorized_keys` | `/run/secrets/ssh/authorized_keys-yori`（0400） | `services.openssh.authorizedKeysFiles`（nas） |
 | `secrets/users/pi.yaml` | `auth.json` | `~/.pi/agent/auth.json`（0600） | pi 的 DeepSeek / Aliyun MaaS API key |
+| `secrets/users/clashix.yaml` | `subscription-url`、`controller-secret` | `/run/secrets/clashix/`（0400） | Clashix 订阅更新与控制器鉴权 |
 
 `.sops.yaml` 的接收者包含 `desktop`；`users.yaml`、`ssh.yaml`、`pi.yaml` 已加密到对应接收者。私钥只保存在离线备份与目标主机的目标路径上（不在仓库）：
 
@@ -177,11 +206,14 @@ chmod 700 ~/.ssh
 - NixOS-WSL：`release-26.11`
 - `nhx`：flake 输入，URL 锁定在具体 rev；其 `nixpkgs` 设为 `follows`。编辑器配置由它生成。
 - `sops-nix`：flake 输入，负责 activation 阶段的 secret 解密。
-- 桌面：Niri、kitty、waybar、fuzzel、mako、fcitx5 + rime-ice 均取自 26.11；Edge 使用 nixpkgs 的 `microsoft-edge`（unfree，`modules/common/base.nix` 按名字放行）；Clash Verge Rev 用 `programs.clash-verge.enable`（26.11 的 `clash-verge-rev`）。
+- `clashix`：使用 fork `github:YorigamiChitose/clashix`，固定到 `529500d596fded5129639f60949167000bc51a41`；该 fork 增加 `secretFile`、`subscriptionUrlFile`、`tun.runtimeStateFile` 和 `tun.toggleService`。
+- 桌面：Niri、kitty、waybar、fuzzel、mako、fcitx5 + rime-ice 均取自 26.11；Edge 使用 nixpkgs 的 `microsoft-edge`（unfree，`modules/common/base.nix` 按名字放行）；Clashix 用 `programs.clashix`，TUN 通过 Waybar 的 `custom/clashix` 切换。
 - `steelix`：nixpkgs 的 `pkgs.steelix`（Helix `steel-event-system` 分支 + `steel,git`）。nixpkgs 的 steelix runtime 只含 grammars/queries，`home/common/nhx.nix` 另行拼一个带 themes 与 tutor 的 runtime 并重新包装 `hx`。
 - `steel-pty`：nhx 标记为 unfree，`modules/common/base.nix` 按名字放行；Rust cdylib 无二进制缓存，首次 switch 需本地编译。
 - `fastfetch`、`typst`：取自 26.11（分别 2.71.0 / 0.15.1）。
-- `pi-coding-agent`、`go-musicfox`：来自 `nixpkgs-unstable`，经 `pkgs.unstable` 取用。
+- `pi-coding-agent`：来自 `nixpkgs-unstable`，经 `pkgs.unstable` 取用。
+- `go-musicfox`：在 `pkgs/latest/go-musicfox` 中自行维护，当前 5.4.0。
+- `PrismLauncher`：取自 26.11，当前 12.0.0。
 - `steel-language-server`：nixpkgs 提供，供 `.scm` 文件使用。
 - `system.stateVersion` / `home.stateVersion`：`26.05`（安装时的版本，用于数据迁移，不随 nixpkgs 升级变化）。
 
@@ -201,6 +233,27 @@ nix flake update nixpkgs-unstable   # 只动 unstable 包
 nix fmt            # 格式化整棵仓库
 nix fmt -- --ci    # 只检查，不写回
 ```
+
+## 提交信息
+
+提交信息使用 [Conventional Commits](https://www.conventionalcommits.org/)：
+
+```text
+<type>(<scope>): <summary>
+```
+
+常用 type：
+
+- `feat`：新增功能
+- `fix`：修复问题
+- `refactor`：不改变行为的重构
+- `docs`：文档
+- `chore`：维护性改动
+- `test`：测试
+- `build` / `ci`：构建与流水线
+- `perf`：性能优化
+
+scope 使用受影响的主机、模块或包，例如 `desktop`、`clashix`、`packages`、`secrets`、`docs`。需要时在标题后空一行写正文。
 
 ## desktop
 

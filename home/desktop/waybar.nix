@@ -27,6 +27,7 @@
       ];
       modules-center = [ "clock" ];
       modules-right = [
+        "custom/clashix"
         "custom/ime"
         "pulseaudio"
         "network"
@@ -201,6 +202,27 @@
       #custom-ime {
         color: #9ece6a;
         font-weight: bold;
+      }
+
+      #custom-clashix {
+        margin: 5px 2px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: #292e42;
+        color: #c0caf5;
+        font-weight: bold;
+      }
+
+      #custom-clashix.on {
+        color: #9ece6a;
+      }
+
+      #custom-clashix.warn {
+        color: #e0af68;
+      }
+
+      #custom-clashix.off {
+        color: #f7768e;
       }
 
       #pulseaudio:hover,

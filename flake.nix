@@ -26,6 +26,14 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # 声明式 Mihomo 服务、TUN 和 Web 面板。
+    # Fork with runtime TUN, secretFile and subscriptionUrlFile support.
+    clashix = {
+      url = "github:YorigamiChitose/clashix/529500d596fded5129639f60949167000bc51a41";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
