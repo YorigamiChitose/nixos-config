@@ -1,7 +1,7 @@
 { ... }:
 {
-  # niri 的默认配置会 spawn waybar/alacritty 等，这里写一份明确的配置，
-  # 只用仓库里实际安装的程序。图标/配色沿用 nhx 的 Tokyo Night。
+  # niri 自带的默认配置会 spawn waybar/alacritty，这里显式写一份，只用仓库里
+  # 实际安装的程序；配色沿用 nhx 的 Tokyo Night。
   wayland.windowManager.niri = {
     enable = true;
     enableDefaultConfig = false;
@@ -12,7 +12,9 @@
               xkb {
                   layout "us"
               }
-              numlock
+              // Acer Swift 的内置键盘把数字键叠在 U/I/O/J/K/L 上（Fn+F12 切换的
+              // 小键盘模式），NumLock 一开就变数字键。niri 默认不改 NumLock 状态，
+              // 所以这里不写 numlock。
           }
 
           touchpad {
