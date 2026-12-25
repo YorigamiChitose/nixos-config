@@ -15,25 +15,23 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 声明式 Helix/steelix 配置与 Steel 插件管理（提供 programs.nhx）。
+    # 声明式 Helix/steelix 配置与 Steel 插件管理（programs.nhx）。
     nhx = {
       url = "github:Ra77a3l3-jar/nhx/d04fba43d3ba2cd8cc0e8bcf31eff84392b5e7d7";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 密钥管理：解密 age 加密的 secret。
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 声明式 Mihomo 服务、TUN 和 Web 面板。
-    # Fork with runtime TUN, secretFile and subscriptionUrlFile support.
+    # 声明式 Mihomo 服务、TUN 与 Web 面板。fork 增加 secretFile、
+    # subscriptionUrlFile 与运行时 TUN 状态支持。
     clashix = {
       url = "github:YorigamiChitose/clashix/529500d596fded5129639f60949167000bc51a41";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
   };
 
   outputs =

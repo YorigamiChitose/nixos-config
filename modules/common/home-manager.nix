@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
-  # nhx 提供 programs.nhx（steelix + Steel 插件声明式管理）；sops-nix 提供
-  # Home Manager 侧的 secret 解密（用户身份运行，用用户级 age 密钥）。
+  # nhx：programs.nhx（steelix + Steel 插件）；sops-nix：用户身份运行的 secret 解密。
   home-manager.sharedModules = [
     inputs.nhx.homeManagerModules.default
     inputs.sops-nix.homeManagerModules.sops

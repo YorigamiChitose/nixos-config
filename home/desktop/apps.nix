@@ -7,8 +7,8 @@
     prismlauncher
   ];
 
-  # 补一个图标主题：waybar tray 里 fcitx 等 SNI 图标用的是 Adwaita 的
-  # symbolic 图标，系统里只有 hicolor 时会显示成空白。
+  # waybar tray 里的 fcitx 等 SNI 图标是 Adwaita 的 symbolic 图标，
+  # 系统里只有 hicolor 时会显示成空白。
   gtk = {
     enable = true;
     iconTheme = {

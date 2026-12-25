@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
-  # 桌面会话常用的系统级工具。用户级 GUI 应用（kitty、waybar、fuzzel、
-  # mako、Edge 等）由 Home Manager 模块安装，避免在两处重复。
+  # 桌面会话的系统级工具；用户级 GUI 应用在 home/desktop/。
   environment.systemPackages = with pkgs; [
     swaybg
     swaylock

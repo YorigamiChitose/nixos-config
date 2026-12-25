@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
-  # unstable：非 nixpkgs 26.11 提供的包。
-  # latest：仓库内自行维护、直接跟踪 GitHub release 的包。
+  # unstable：非 nixpkgs 26.11 提供的包；latest：仓库内自维护、跟踪上游 release 的包。
   # 只新增属性名，不覆盖 nixpkgs 已有属性。
   nixpkgs.overlays = [
     (final: prev: {

@@ -1,9 +1,8 @@
 { ... }:
 {
-  # 与具体桌面环境无关的图形/音频/网络基础。
+  # 与桌面环境无关的图形/音频/网络基础。
   services.xserver.enable = true;
   services.libinput.enable = true;
-
   hardware.graphics.enable = true;
 
   # PipeWire 以实时优先级运行，桌面音频更稳。
@@ -25,8 +24,9 @@
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 
-  # Electron/Chromium 系应用优先走 Wayland；dconf 供 GTK 应用读取设置。
   programs.dconf.enable = true;
+
+  # Electron/Chromium 系应用优先走 Wayland。
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   services.xserver.xkb.layout = "us";

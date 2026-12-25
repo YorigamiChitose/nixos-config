@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  # 系统保底编辑器。
+  # 系统保底编辑器：nano。
   programs.nano.enable = true;
 
   environment.systemPackages = with pkgs; [

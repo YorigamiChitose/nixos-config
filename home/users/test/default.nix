@@ -1,9 +1,6 @@
 { config, osConfig, ... }:
 {
-  imports = [
-    ../../common
-    ./packages.nix
-  ];
+  imports = [ ../../common ];
 
   home.username = "test";
   home.homeDirectory = osConfig.users.users.${config.home.username}.home;

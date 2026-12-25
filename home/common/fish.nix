@@ -1,9 +1,8 @@
 { ... }:
 {
+  # 别名（ls/ll/la/lla/lt）由 programs.eza 提供，见 home/common/eza.nix。
   programs.fish = {
     enable = true;
-
-    # ls/ll/la/lla/lt 由 programs.eza（home/common/eza.nix）统一提供。
 
     interactiveShellInit = ''
       set -g fish_greeting ""

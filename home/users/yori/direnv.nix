@@ -1,8 +1,6 @@
 { ... }:
 {
-  # direnv：进入目录时按 .envrc 自动加载环境，离开时撤销。
-  # nix-direnv 提供带缓存与 gcroot 的 use_flake / use_nix。
-  # fish 的 hook 由 Home Manager 追加到 interactiveShellInit（programs.fish 已启用）。
+  # 进入目录时按 .envrc 加载环境，nix-direnv 提供带缓存与 gcroot 的 use_flake。
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;

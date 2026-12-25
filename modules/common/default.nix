@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ../users
     ./base.nix
     ./fish.nix
     ./fonts.nix
@@ -8,6 +9,5 @@
     ./overlays.nix
     ./packages.nix
     ./sops.nix
-    ../users
   ];
 }

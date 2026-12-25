@@ -1,0 +1,193 @@
+* {
+  font-family: "Maple Mono NF CN", "Noto Color Emoji";
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(31, 35, 53, 0.96);
+  color: #c0caf5;
+  border: 1px solid rgba(122, 162, 247, 0.35);
+  border-radius: 14px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+  padding: 0 6px;
+}
+
+#workspaces button {
+  padding: 0 9px;
+  margin: 5px 2px;
+  min-width: 18px;
+  border-radius: 8px;
+  background: #292e42;
+  color: #565f89;
+}
+
+#workspaces button:hover {
+  background: #3b4261;
+  color: #c0caf5;
+}
+
+#workspaces button.active {
+  background: #7aa2f7;
+  color: #1a1b26;
+  font-weight: bold;
+}
+
+#workspaces button.urgent {
+  background: #f7768e;
+  color: #1a1b26;
+}
+
+#window {
+  margin: 5px 4px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #292e42;
+  color: #a9b1d6;
+}
+
+#clock,
+#custom-ime,
+#pulseaudio,
+#network,
+#cpu,
+#memory,
+#battery,
+#tray {
+  margin: 5px 2px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #292e42;
+  color: #c0caf5;
+}
+
+#clock {
+  color: #7dcfff;
+}
+
+#custom-ime {
+  color: #9ece6a;
+  font-weight: bold;
+}
+
+#custom-clashix {
+  margin: 5px 2px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #292e42;
+  color: #c0caf5;
+  font-weight: bold;
+}
+
+#custom-clashix.on {
+  color: #9ece6a;
+}
+
+#custom-clashix.warn {
+  color: #e0af68;
+}
+
+#custom-clashix.off {
+  color: #f7768e;
+}
+
+#pulseaudio:hover,
+#network:hover,
+#cpu:hover,
+#memory:hover,
+#battery:hover {
+  background: #3b4261;
+}
+
+#battery.charging {
+  color: #9ece6a;
+}
+
+#battery.warning:not(.charging) {
+  color: #e0af68;
+}
+
+#battery.critical:not(.charging) {
+  color: #f7768e;
+}
+
+#pulseaudio.muted {
+  color: #f7768e;
+}
+
+#network.disconnected {
+  color: #f7768e;
+}
+
+#cpu.warning,
+#memory.warning {
+  color: #e0af68;
+}
+
+#cpu.critical,
+#memory.critical {
+  color: #f7768e;
+}
+
+tooltip {
+  background: #1f2335;
+  border: 1px solid #7aa2f7;
+  border-radius: 8px;
+}
+
+tooltip label {
+  color: #c0caf5;
+}
+
+/* tray 右键菜单：菜单/子菜单统一用深色底 + 亮色文字，
+   否则 GTK 默认文字在深色背景上几乎看不清。 */
+#tray menu {
+  background-color: #1f2335;
+  color: #c0caf5;
+  border: 1px solid #7aa2f7;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+#tray menu menuitem {
+  color: #c0caf5;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+#tray menu menuitem label {
+  color: #c0caf5;
+}
+
+#tray menu menuitem:hover {
+  background-color: #3b4261;
+  color: #7aa2f7;
+}
+
+#tray menu menuitem:hover label {
+  color: #7aa2f7;
+}
+
+#tray menu menuitem:disabled {
+  color: #565f89;
+}
+
+#tray menu menuitem:disabled label {
+  color: #565f89;
+}
+
+#tray menu separator {
+  background-color: #3b4261;
+  min-height: 1px;
+  margin: 4px 6px;
+}
+
+#tray menu arrow {
+  color: #c0caf5;
+}

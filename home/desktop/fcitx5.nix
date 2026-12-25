@@ -1,5 +1,23 @@
 { lib, pkgs, ... }:
+let
+  # 重启 fcitx5-daemon 让新配置生效；没有用户总线时（纯 TTY 激活）直接跳过。
+  restartFcitx5 = pkgs.writeShellApplication {
+    name = "fcitx5-restart";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.systemd
+    ];
+    text = ''
+      export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+      if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+        systemctl --user try-restart fcitx5-daemon.service || true
+      fi
+    '';
+  };
+in
 {
+  imports = [ ./fcitx5/theme.nix ];
+
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
@@ -11,9 +29,8 @@
         })
       ];
 
-      # Niri 支持 Wayland text-input；fcitx5 用 Wayland 前端，纯 Wayland 的
-      # GTK/Qt 应用走 text-input 协议。注意本仓库没有设置 GTK_IM_MODULE /
-      # QT_IM_MODULE，XWayland 应用只能退到 XIM。
+      # niri 支持 Wayland text-input，纯 Wayland 的 GTK/Qt 应用走该协议。
+      # 本仓库没有设置 GTK_IM_MODULE / QT_IM_MODULE，XWayland 应用只能退到 XIM。
       waylandFrontend = true;
 
       settings = {
@@ -41,126 +58,11 @@
           PreferTextIcon = "False";
         };
       };
-
-      # Tokyo Night 风格的暗色候选框：圆角由 panel.svg / highlight.svg
-      # 的 9-slice 提供，字体与颜色由 theme.conf 和 classicui 控制。
-      themes.monospace-dark = {
-        theme = {
-          Metadata = {
-            Name = "monospace-dark";
-            Version = "1";
-            Author = "yori";
-            Description = "Monospace dark theme with rounded corners";
-            ScaleWithDPI = "True";
-          };
-
-          InputPanel = {
-            NormalColor = "#c0caf5";
-            HighlightCandidateColor = "#7aa2f7";
-            HighlightColor = "#c0caf5";
-            HighlightBackgroundColor = "#283457";
-            PageButtonAlignment = "Last Candidate";
-          };
-
-          "InputPanel/TextMargin" = {
-            Left = "6";
-            Right = "6";
-            Top = "6";
-            Bottom = "6";
-          };
-
-          "InputPanel/ContentMargin" = {
-            Left = "4";
-            Right = "4";
-            Top = "4";
-            Bottom = "4";
-          };
-
-          "InputPanel/Background" = {
-            Image = "panel.svg";
-            Color = "#1a1b26";
-            BorderColor = "#7aa2f7";
-            BorderWidth = "1";
-          };
-
-          "InputPanel/Background/Margin" = {
-            Left = "12";
-            Right = "12";
-            Top = "12";
-            Bottom = "12";
-          };
-
-          "InputPanel/Highlight" = {
-            Image = "highlight.svg";
-            Color = "#283457";
-          };
-
-          "InputPanel/Highlight/Margin" = {
-            Left = "10";
-            Right = "10";
-            Top = "10";
-            Bottom = "10";
-          };
-
-          Menu = {
-            NormalColor = "#c0caf5";
-            HighlightCandidateColor = "#7aa2f7";
-          };
-
-          "Menu/Background" = {
-            Image = "panel.svg";
-            Color = "#1a1b26";
-            BorderColor = "#7aa2f7";
-            BorderWidth = "1";
-          };
-
-          "Menu/Background/Margin" = {
-            Left = "12";
-            Right = "12";
-            Top = "12";
-            Bottom = "12";
-          };
-
-          "Menu/ContentMargin" = {
-            Left = "4";
-            Right = "4";
-            Top = "4";
-            Bottom = "4";
-          };
-
-          "Menu/TextMargin" = {
-            Left = "6";
-            Right = "6";
-            Top = "6";
-            Bottom = "6";
-          };
-
-          "Menu/Highlight" = {
-            Color = "#283457";
-          };
-
-          "Menu/Highlight/Margin" = {
-            Left = "6";
-            Right = "6";
-            Top = "6";
-            Bottom = "6";
-          };
-
-          "Menu/Separator" = {
-            Color = "#414868";
-          };
-        };
-
-        panelImage = ./fcitx5/panel.svg;
-        highlightImage = ./fcitx5/highlight.svg;
-      };
     };
   };
 
-  # Fcitx5 的输入法列表和切换提示读取 inputmethod/rime.conf 里的 Name，
-  # 上游固定写成 “Rime”，所以切换提示看起来是 Rime ↔ English。
-  # 这里只覆盖显示名（唯一名仍是 rime，profile 里的 Name=rime 不变），
-  # 让切换提示变成 雾凇拼音 ↔ English。
+  # 输入法列表和切换提示读 inputmethod/rime.conf 的 Name，上游固定是 "Rime"。
+  # 这里只改显示名（唯一名仍是 rime），切换提示变成 雾凇拼音 ↔ English。
   xdg.dataFile."fcitx5/inputmethod/rime.conf".text = ''
     [InputMethod]
     Name=雾凇拼音
@@ -171,8 +73,7 @@
     Configurable=True
   '';
 
-  # fcitx5 只在启动时读 inputmethod/rime.conf。记录链接目标，换 generation
-  # 时重启一次 fcitx5-daemon，让新的显示名立即生效；链接没变不重启。
+  # fcitx5 只在启动时读这个文件，换 generation 后按链接目标变化重启一次。
   home.activation.fcitx5InputMethodName = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     conf="$HOME/.local/share/fcitx5/inputmethod/rime.conf"
     marker="$HOME/.local/share/fcitx5/.hm-inputmethod-hash"
@@ -181,25 +82,19 @@
       newHash="$(${pkgs.coreutils}/bin/readlink -f "$conf")"
       if [ ! -f "$marker" ] || [ "$(${pkgs.coreutils}/bin/cat "$marker")" != "$newHash" ]; then
         printf '%s\n' "$newHash" > "$marker"
-
-        export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}"
-        if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
-          ${pkgs.systemd}/bin/systemctl --user try-restart fcitx5-daemon.service \
-            || true
-        fi
+        ${lib.getExe restartFcitx5} || true
       fi
     fi
   '';
 
-  # 只使用 rime-ice（雾凇拼音），不再加载 luna_pinyin。
-  # rime-ice 的 default.yaml 被上游改名为 rime_ice_suggestion.yaml，
-  # 这里通过 __include 引入其默认配置，并只保留 rime_ice 一个方案。
+  # 只用 rime-ice（雾凇拼音）：其中 default.yaml 上游改名为 rime_ice_suggestion.yaml，
+  # 这里用 __include 引入后只保留 rime_ice 一个方案。
   #
-  # 翻页键改用 [ ]：rime-ice 默认把 [ ] 给「以词定字」的 lua_processor，
-  # 它排在 key_binder 之前会先吃掉按键，所以同时把以词定字挪到 Control+[ ]。
-  # 注意 bindings 的追加要写成嵌套的 `key_binder: bindings/+:`，写成扁平的
-  # `key_binder/bindings/+:` 会把 rime-ice 自带的 Tab 光标、减号/等号翻页、
-  # Control+Shift+3/4 等绑定整段替换掉。
+  # 翻页键改用 [ ]：rime-ice 把 [ ] 给了「以词定字」的 lua_processor，它排在
+  # key_binder 之前会先吃掉按键，所以以词定字改到 Control+[ ]。
+  # bindings 必须写成嵌套的 `key_binder: bindings/+:`；扁平的
+  # `key_binder/bindings/+:` 会整段替换掉 rime-ice 自带的 Tab 光标、减号/等号
+  # 翻页、Control+Shift+3/4 等绑定。
   xdg.dataFile."fcitx5/rime/default.custom.yaml" = {
     force = true;
     text = ''
@@ -217,18 +112,13 @@
     '';
   };
 
-  # rime 通过 DetectModifications 判断要不要重新部署：它取用户目录和共享
-  # 目录里最新的 *.yaml mtime，和 user.yaml 里的 var/last_build_time 比较。
-  # nix store 里的文件 mtime 恒为 1970-01-01，比 last_build_time 还早，
-  # 所以 home-manager 换掉 default.custom.yaml 后 rime 会认为“没变化”，
-  # 继续用 build/ 里旧配置编译出来的 default.yaml（旧方案列表），并报
-  # "missing input schema"。
+  # rime 用 DetectModifications 判断要不要重新部署：比较用户/共享目录里最新
+  # *.yaml 的 mtime 与 user.yaml 的 last_build_time。nix store 的 mtime 恒为
+  # 1970-01-01，home-manager 换掉 default.custom.yaml 后 rime 会认为没变化，
+  # 于是继续用 build/ 里的旧方案列表并报 "missing input schema"。
   #
-  # 这里把 rime 用户目录下 home-manager 托管的 symlink（文件名 + 目标）做
-  # hash 记录；变化时删掉：
-  #   - build/     旧配置编译出的方案列表和词典，必须丢掉
-  #   - user.yaml  last_build_time 归零，下一次启动才会重新检测到变化
-  # 然后重启 fcitx5，让它全量重新部署。
+  # 这里对 rime 用户目录下 home-manager 托管的 symlink 做 hash 记录，变化时删掉
+  # build/ 与 user.yaml 再重启 fcitx5，触发全量重新部署。
   home.activation.rimeRedeploy = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     rimeDir="$HOME/.local/share/fcitx5/rime"
     marker="$rimeDir/.hm-config-hash"
@@ -241,12 +131,7 @@
       if [ ! -f "$marker" ] || [ "$(${pkgs.coreutils}/bin/cat "$marker")" != "$newHash" ]; then
         ${pkgs.coreutils}/bin/rm -rf "$rimeDir/build" "$rimeDir/user.yaml"
         printf '%s\n' "$newHash" > "$marker"
-
-        export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(${pkgs.coreutils}/bin/id -u)}"
-        if [ -S "$XDG_RUNTIME_DIR/bus" ]; then
-          ${pkgs.systemd}/bin/systemctl --user try-restart fcitx5-daemon.service \
-            || true
-        fi
+        ${lib.getExe restartFcitx5} || true
       fi
     fi
   '';
