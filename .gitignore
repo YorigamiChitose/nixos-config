@@ -10,6 +10,7 @@
 !flake.nix
 !flake.lock
 !README.md
+!AGENTS.md
 
 # Tracked source trees.
 !doc/**
