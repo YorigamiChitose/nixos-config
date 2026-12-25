@@ -65,6 +65,7 @@
           Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
           Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
           Mod+Q { close-window; }
+          Mod+O repeat=false { toggle-overview; }
           Super+Alt+L hotkey-overlay-title="Lock: swaylock" { spawn "swaylock"; }
           Mod+Shift+E { quit; }
           Mod+Shift+P { power-off-monitors; }

@@ -20,6 +20,7 @@
 | `Mod+Shift+E` | `quit` | 退出 niri 会话（登出回 greetd/tuigreet） |
 | `Super+Alt+L` | `spawn swaylock` | 锁屏 |
 | `Mod+Shift+P` | `power-off-monitors` | 关闭显示器（动鼠标/按键恢复） |
+| `Mod+O` | `toggle-overview` | 总览（所有工作区/窗口缩略图），再次按下退出 |
 | `Mod+Shift+/` | `show-hotkey-overlay` | 快捷键面板 |
 
 ## 焦点（不移动窗口）
