@@ -21,6 +21,10 @@
 
   hardware.bluetooth.enable = true;
 
+  # pi 在 Wayland 下通过 wl-copy / wl-paste 访问剪贴板；Noctalia 自己的剪贴板
+  # 服务不提供命令行工具，这里保留 wl-clipboard 作为 CLI 依赖。
+  environment.systemPackages = [ pkgs.wl-clipboard ];
+
   # Noctalia 直接写 sysfs backlight。让 video 组可写，替代 brightnessctl。
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/backlight/%k/brightness"
