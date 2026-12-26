@@ -44,8 +44,8 @@
 
       theme = {
         mode = "dark";
-        source = "builtin";
-        builtin = "Tokyo-Night";
+        source = "wallpaper";
+        wallpaper_scheme = "m3-tonal-spot";
       };
 
       wallpaper = {
