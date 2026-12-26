@@ -1,5 +1,8 @@
 { pkgs, ... }:
 {
+  # 头像作为真实文件进仓库，由 Home Manager 链接到 ~/Pictures/avatar.png。
+  home.file."Pictures/avatar.png".source = ./noctalia/avatar.png;
+
   # 桌面统一 shell：bar、launcher、通知、锁屏、壁纸、OSD、剪贴板、控制中心、
   # 空闲动作和截图全部由 Noctalia 接管。niri 只负责窗口管理与布局。
   programs.noctalia = {
@@ -10,12 +13,16 @@
 
     settings = {
       shell = {
+        lang = "zh-Hans";
         font_family = "Maple Mono NF CN";
         time_format = "{:%H:%M}";
         date_format = "%Y-%m-%d %A";
+        avatar_path = "~/Pictures/avatar.png";
         # service 模式下由 Noctalia 用 systemd-run 启动应用，shell 重启不杀应用。
         launch_apps_as_systemd_services = true;
         clipboard_enabled = true;
+        # 激活剪贴板条目时统一发 Ctrl+V，不再按文本/图片区分。
+        clipboard_auto_paste = "ctrl_v";
 
         # fcitx5 通过 tray 把当前输入法暴露给 keyboard_layout 与 OSD。
         keyboard_layout.custom_labels = {
@@ -44,8 +51,9 @@
       wallpaper = {
         enabled = true;
         fill_mode = "crop";
-        # 原来 swaybg 的纯色背景；在桌面面板里随时可换图片，运行时会写入 state。
-        default.path = "color:#1a1b26";
+        # 之前下载的 29 张壁纸解压到这里，可由壁纸面板选择。
+        directory = "~/Pictures/Wallpapers";
+        default.path = "~/Pictures/Wallpapers/emorimiku.png";
       };
 
       notification = {
