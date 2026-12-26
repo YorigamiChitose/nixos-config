@@ -45,9 +45,9 @@ pavucontrol、networkmanagerapplet、brightnessctl、playerctl 已全部移除�
 - mixed `7890`、HTTP `7891`、SOCKS5 `7892`，控制器 `127.0.0.1:9090`
 - Zashboard 面板 `http://127.0.0.1:8080`，只绑定本机
 - 默认启动代理，TUN 默认关闭；TUN 状态在 `/run/clashix/tun-enabled`，重启后回到关闭
-- Noctalia bar 的 Clashix 按钮（`custom_button`）：
+- Noctalia bar 的 Clashix 插件（`home/desktop/noctalia/plugins/clashix/`，源码数据独立成文件）：
+  - 每 2 秒调用 `clashix-status`，显示 `PROXY` / `TUN` / `TUN?` / `OFF`
   - 左键：切换 TUN；右键：打开面板（自动带控制器 secret）；中键：重启 Clashix
-  - 按钮显示固定图标/标签，不再像旧 waybar 模块那样轮询 `PROXY` / `TUN` / `OFF`
 - 切换 TUN 后已打开的 Edge 需要完全退出再重开
 
 订阅 URL 与控制器 secret 在 `secrets/users/clashix.yaml`，解密到 `/run/secrets/clashix/`。

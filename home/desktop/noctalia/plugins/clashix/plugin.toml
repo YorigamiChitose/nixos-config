@@ -1,0 +1,15 @@
+id          = "yori/clashix"
+name        = "Clashix"
+version     = "1.0.0"
+plugin_api  = 14
+author      = "yori"
+license     = "MIT"
+icon        = "shield"
+description = "Clashix proxy/TUN status and controls for the Noctalia bar."
+
+[[widget]]
+id    = "widget"
+entry = "widget.luau"
+
+  [widget.actions]
+  middle = "none"

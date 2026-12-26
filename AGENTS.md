@@ -24,7 +24,7 @@
 3. 真机硬件差异留在 `modules/hardware/<host>.nix`，桌面产品层放 `modules/desktop/`、`home/desktop/`。
 4. 外部 flake 的 Home Manager 模块（`nhx`、`sops-nix`）通过 `modules/common/home-manager.nix` 的 `home-manager.sharedModules` 引入。
 5. `secrets/` 只放 sops 加密后的 yaml。配置里不出现明文私钥、公钥、密码哈希、API key，只引用解密后的运行时路径。
-6. 大块数据放成真实文件，`.nix` 只做接线：fish 函数与配色用 `fish/*.fish`，Steel 键位用 `helix/steel-extra.scm`，输入法主题用 `fcitx5/theme.nix`，通过 `builtins.readFile` 引入；桌面壳层配置集中在 `home/desktop/noctalia.nix`。
+6. 大块数据放成真实文件，`.nix` 只做接线：fish 函数与配色用 `fish/*.fish`，Steel 键位用 `helix/steel-extra.scm`，输入法主题用 `fcitx5/theme.nix`，通过 `builtins.readFile` 引入；桌面壳层配置集中在 `home/desktop/noctalia.nix`，Noctalia 本地插件放 `home/desktop/noctalia/plugins/`。
 
 ## 软件包归属
 
