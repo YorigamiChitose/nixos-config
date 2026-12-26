@@ -113,6 +113,14 @@
           background_opacity = 0.96;
           border = "primary";
           border_width = 1.0;
+          # 每个 widget 各自一个圆角胶囊，组件之间更容易区分。
+          capsule = true;
+          capsule_fill = "surface_container";
+          capsule_opacity = 0.9;
+          capsule_radius = 8.0;
+          capsule_padding = 8.0;
+          capsule_border = "outline_variant";
+          capsule_border_width = 1.0;
 
           start = [
             "launcher"
