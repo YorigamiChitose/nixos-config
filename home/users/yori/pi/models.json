@@ -1,60 +1,81 @@
 {
   "$schema": "https://pi.dev/schemas/models.schema.json",
   "providers": {
-    "aliyun-maas": {
-      "name": "Aliyun MaaS",
-      "baseUrl": "https://maas.qianwenaiapi.com/compatible-mode/v1",
+    "autodl": {
+      "name": "AutoDL",
+      "baseUrl": "https://www.autodl.art/api/v1",
       "api": "openai-completions",
       "compat": {
-        "supportsStrictMode": true,
-        "thinkingFormat": "qwen",
-        "supportsDeveloperRole": false,
         "supportsStore": false,
-        "max_completion_tokens": "384000"
+        "maxTokensField": "max_tokens",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "thinkingFormat": "deepseek",
+        "supportsStrictMode": true,
+        "supportsMidConvoSystemMessages": true
       },
       "models": [
         {
-          "id": "deepseek-v4-pro",
-          "name": "DeepSeek V4 Pro",
-          "api": "openai-completions",
-          "compat": {
-            "supportsStrictMode": true,
-            "thinkingFormat": "qwen",
-            "supportsDeveloperRole": false,
-            "supportsStore": false,
-            "supportsReasoningEffort": true
-          },
+          "id": "DeepSeek-V4.1-Flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "reasoning": true,
           "thinkingLevelMap": {
-            "off": null,
             "minimal": null,
-            "low": null,
+            "low": "low",
             "medium": null,
             "high": "high",
-            "xhigh": null,
             "max": "max"
           },
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "cost": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0
-          },
-          "contextWindow": 1000000,
-          "maxTokens": 384000
-        },
-        {
-          "id": "deepseek-v4.1-flash-1017",
-          "name": "DeepSeek V4.1 Flash 1017",
           "input": [
             "text",
             "image"
           ],
+          "cost": {
+            "input": 0.15,
+            "output": 0.6,
+            "cacheRead": 0.003,
+            "cacheWrite": 0
+          },
           "contextWindow": 1000000,
-          "maxTokens": 16384
+          "maxTokens": 384000
+        }
+      ]
+    },
+    "deepseek": {
+      "name": "DeepSeek",
+      "baseUrl": "https://api.deepseek.com",
+      "api": "openai-completions",
+      "compat": {
+        "supportsStore": false,
+        "maxTokensField": "max_tokens",
+        "requiresReasoningContentOnAssistantMessages": true,
+        "thinkingFormat": "deepseek",
+        "supportsStrictMode": true,
+        "supportsMidConvoSystemMessages": true
+      },
+      "models": [
+        {
+          "id": "deepseek-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.3,
+            "output": 1.2,
+            "cacheRead": 0.006,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1000000,
+          "maxTokens": 384000
         }
       ]
     }

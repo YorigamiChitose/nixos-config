@@ -19,7 +19,7 @@
 | `secrets/users/users.yaml` | `yori-password`、`test-password` | `/run/secrets-for-users/<name>`（0400） | `hashedPasswordFile` |
 | `secrets/users/ssh.yaml` | `id_ed25519`、`id_ed25519.pub` | `~/.ssh/id_ed25519`（0600）、`~/.ssh/id_ed25519.pub`（0644） | ssh / git |
 | `secrets/users/ssh.yaml` | `authorized_keys` | `/run/secrets/ssh/authorized_keys-yori`（0400） | `services.openssh.authorizedKeysFiles`（nas） |
-| `secrets/users/pi.yaml` | `auth.json` | `~/.pi/agent/auth.json`（0600） | pi 的 DeepSeek / 阿里云 MaaS API key |
+| `secrets/users/pi.yaml` | `auth.json` | `~/.pi/agent/auth.json`（0600） | pi 的 DeepSeek / AutoDL API key |
 | `secrets/users/clashix.yaml` | `subscription-url`、`controller-secret` | `/run/secrets/clashix/`（0400） | Clashix 订阅更新与控制器鉴权 |
 
 接收者由 `.sops.yaml` 的 `creation_rules` 按路径决定（第一条命中生效）。`secrets/hosts/<host>.yaml`

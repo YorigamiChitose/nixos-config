@@ -1,6 +1,10 @@
 {
-  "defaultProvider": "aliyun-maas",
-  "defaultModel": "deepseek-v4.1-flash-1017",
+  "defaultProvider": "autodl",
+  "defaultModel": "DeepSeek-V4.1-Flash-1214",
+  "enabledModels": [
+    "autodl/DeepSeek-V4.1-Flash-1214",
+    "deepseek/deepseek-flash"
+  ],
   "skills": [
     "skills"
   ],
