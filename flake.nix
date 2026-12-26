@@ -32,6 +32,14 @@
       url = "github:YorigamiChitose/clashix/529500d596fded5129639f60949167000bc51a41";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # 统一桌面 shell（bar、launcher、通知、锁屏、壁纸、OSD、剪贴板、空闲动作）。
+    # 只使用它的 Home Manager 模块；包来自 nixpkgs-unstable，避免跟随 nixpkgs
+    # 后本地编译。版本与输入都锁在 flake.lock 里。
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

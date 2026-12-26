@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   # 与桌面环境无关的图形/音频/网络基础。
   services.xserver.enable = true;
@@ -14,10 +14,18 @@
   };
 
   networking.networkmanager.enable = true;
-  users.users.yori.extraGroups = [ "networkmanager" ];
+  users.users.yori.extraGroups = [
+    "networkmanager"
+    "video"
+  ];
 
   hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
+
+  # Noctalia 直接写 sysfs backlight。让 video 组可写，替代 brightnessctl。
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/backlight/%k/brightness"
+    ACTION=="add", SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys/class/backlight/%k/brightness"
+  '';
 
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;

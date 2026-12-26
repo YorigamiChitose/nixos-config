@@ -47,14 +47,17 @@ in
     pkgs.xdg-utils
   ];
 
-  # 左键切 TUN，右键开面板，中键重启 Clashix。
-  programs.waybar.settings.mainBar."custom/clashix" = {
-    exec = "${clashixStatus}/bin/clashix-status";
-    return-type = "json";
-    interval = 3;
-    tooltip = true;
-    on-click = "${clashixToggle}/bin/clashix-toggle";
-    on-click-right = "${clashixDashboard}/bin/clashix-dashboard";
-    on-click-middle = "${systemctl} restart clashix.service";
+  # Noctalia bar 上的 Clashix 入口：左键切 TUN，右键开面板，中键重启。
+  # 原 waybar 的多状态文本由 Noctalia custom_button 替代，按钮显示固定图标。
+  programs.noctalia.settings.widget.clashix = {
+    type = "custom_button";
+    glyph = "shield";
+    label = "Clashix";
+    tooltip = "Clashix：左键切换 TUN，右键打开面板，中键重启服务";
+    actions = {
+      left = "exec ${clashixToggle}/bin/clashix-toggle";
+      right = "exec ${clashixDashboard}/bin/clashix-dashboard";
+      middle = "exec ${systemctl} restart clashix.service";
+    };
   };
 }

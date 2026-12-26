@@ -20,9 +20,23 @@ NumLock 标志。因此：
 
 ## 桌面组件
 
-Niri + greetd/tuigreet；kitty（终端）、waybar（状态栏）、fuzzel（启动器）、mako（通知）、
-swaybg/swaylock（壁纸、锁屏）；fcitx5 + rime-ice（雾凇拼音，默认简体，主题 `monospace-dark`，
-字体 Maple Mono NF CN）；Edge（`microsoft-edge`，unfree，按包名放行）。
+Niri 只负责窗口管理与布局；桌面壳层统一由 Noctalia 接管：
+bar（工作区、窗口标题、CPU/内存、tray、网络、蓝牙、音量、亮度、电池、控制中心、会话）、
+launcher、通知、锁屏、壁纸、OSD、剪贴板、空闲锁屏/关屏/挂起、截图与标注。
+Noctalia 以 user systemd service 随 `graphical-session.target` 启动，主题固定为内置
+Tokyo-Night，字体 Maple Mono NF CN；截图保存到 `~/Pictures/Screenshots`。
+
+其余独立组件：
+
+- kitty：终端，Tokyo Night 主题
+- fcitx5 + rime-ice：雾凇拼音，主题 `monospace-dark`；当前输入法通过 tray 暴露给
+  Noctalia 的 `keyboard_layout` widget 与 OSD
+- Edge（`microsoft-edge`，unfree，按包名放行）
+
+旧组件 waybar、mako、fuzzel、swaybg、swaylock、swayidle、grim/slurp/swappy、
+pavucontrol、networkmanagerapplet、brightnessctl、playerctl 已全部移除，由 Noctalia
+自带实现替代。亮度通过 Noctalia 直接写 sysfs backlight，udev 规则把设备交给 `video`
+组，yori 已加入该组。
 
 ## Clashix
 
@@ -31,8 +45,9 @@ swaybg/swaylock（壁纸、锁屏）；fcitx5 + rime-ice（雾凇拼音，默认
 - mixed `7890`、HTTP `7891`、SOCKS5 `7892`，控制器 `127.0.0.1:9090`
 - Zashboard 面板 `http://127.0.0.1:8080`，只绑定本机
 - 默认启动代理，TUN 默认关闭；TUN 状态在 `/run/clashix/tun-enabled`，重启后回到关闭
-- Waybar 的 `custom/clashix` 显示 `PROXY` / `TUN` / `OFF`
+- Noctalia bar 的 Clashix 按钮（`custom_button`）：
   - 左键：切换 TUN；右键：打开面板（自动带控制器 secret）；中键：重启 Clashix
+  - 按钮显示固定图标/标签，不再像旧 waybar 模块那样轮询 `PROXY` / `TUN` / `OFF`
 - 切换 TUN 后已打开的 Edge 需要完全退出再重开
 
 订阅 URL 与控制器 secret 在 `secrets/users/clashix.yaml`，解密到 `/run/secrets/clashix/`。

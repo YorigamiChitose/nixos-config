@@ -1,7 +1,7 @@
 { ... }:
 {
   # niri 自带的默认配置会 spawn waybar/alacritty，这里显式写一份，只用仓库里
-  # 实际安装的程序；配色沿用 nhx 的 Tokyo Night。
+  # 实际安装的程序。桌面壳层固定为 Noctalia（含壁纸、锁屏、通知、启动器、OSD）。
   wayland.windowManager.niri = {
     enable = true;
     enableDefaultConfig = false;
@@ -30,6 +30,7 @@
       layout {
           gaps 8
           center-focused-column "never"
+          background-color "transparent"
 
           preset-column-widths {
               proportion 0.33333
@@ -51,9 +52,27 @@
       }
 
       prefer-no-csd
-      screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+      // Noctalia 负责壁纸，niri 只留透明背景和圆角。
+      window-rule {
+          geometry-corner-radius 20
+          clip-to-geometry true
+      }
 
-      spawn-at-startup "swaybg" "-c" "#1a1b26"
+      window-rule {
+          match app-id="dev.noctalia.Noctalia"
+          open-floating true
+          default-column-width { fixed 1080; }
+          default-window-height { fixed 920; }
+      }
+
+      layer-rule {
+          match namespace="^noctalia-wallpaper"
+          place-within-backdrop true
+      }
+
+      debug {
+          honor-xdg-activation-with-invalid-serial
+      }
 
       hotkey-overlay {
           skip-at-startup
@@ -63,10 +82,15 @@
           Mod+Shift+Slash { show-hotkey-overlay; }
 
           Mod+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
-          Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }
+          Mod+D hotkey-overlay-title="Launcher: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
+          Mod+S hotkey-overlay-title="Control Center: Noctalia" { spawn-sh "noctalia msg panel-toggle control-center"; }
+          Mod+V hotkey-overlay-title="Clipboard: Noctalia" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+          Mod+Shift+Comma hotkey-overlay-title="Settings: Noctalia" { spawn-sh "noctalia msg settings-toggle"; }
+          Alt+Tab repeat=false { spawn-sh "noctalia msg window-switcher hold"; }
+          Alt+Shift+Tab repeat=false { spawn-sh "noctalia msg window-switcher hold reverse"; }
           Mod+Q { close-window; }
           Mod+O repeat=false { toggle-overview; }
-          Super+Alt+L hotkey-overlay-title="Lock: swaylock" { spawn "swaylock"; }
+          Super+Alt+L hotkey-overlay-title="Lock: Noctalia" { spawn-sh "noctalia msg session lock"; }
           Mod+Shift+E { quit; }
           Mod+Shift+P { power-off-monitors; }
 
@@ -125,20 +149,20 @@
           Mod+BracketLeft { consume-or-expel-window-left; }
           Mod+BracketRight { consume-or-expel-window-right; }
 
-          Print { screenshot; }
-          Ctrl+Print { screenshot-screen; }
-          Alt+Print { screenshot-window; }
+          Print     { spawn-sh "noctalia msg screenshot-region"; }
+          Ctrl+Print { spawn-sh "noctalia msg screenshot-fullscreen"; }
+          Alt+Print  { spawn-sh "noctalia msg screenshot-window"; }
 
-          XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
-          XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
-          XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-          XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
-          XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
-          XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
-          XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+          XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
+          XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
+          XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
+          XF86AudioPlay        allow-when-locked=true { spawn-sh "noctalia msg media toggle"; }
+          XF86AudioStop        allow-when-locked=true { spawn-sh "noctalia msg media stop"; }
+          XF86AudioPrev        allow-when-locked=true { spawn-sh "noctalia msg media previous"; }
+          XF86AudioNext        allow-when-locked=true { spawn-sh "noctalia msg media next"; }
 
-          XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
-          XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+          XF86MonBrightnessUp   allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
+          XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
       }
     '';
   };

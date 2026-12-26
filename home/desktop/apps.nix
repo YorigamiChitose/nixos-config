@@ -8,7 +8,7 @@
     vscode
   ];
 
-  # waybar tray 里的 fcitx 等 SNI 图标是 Adwaita 的 symbolic 图标，
+  # 桌面应用与 tray 里的 fcitx 等 SNI 图标需要 Adwaita symbolic 图标，
   # 系统里只有 hicolor 时会显示成空白。
   gtk = {
     enable = true;

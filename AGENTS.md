@@ -24,7 +24,7 @@
 3. 真机硬件差异留在 `modules/hardware/<host>.nix`，桌面产品层放 `modules/desktop/`、`home/desktop/`。
 4. 外部 flake 的 Home Manager 模块（`nhx`、`sops-nix`）通过 `modules/common/home-manager.nix` 的 `home-manager.sharedModules` 引入。
 5. `secrets/` 只放 sops 加密后的 yaml。配置里不出现明文私钥、公钥、密码哈希、API key，只引用解密后的运行时路径。
-6. 大块数据放成真实文件，`.nix` 只做接线：样式用 `waybar/style.css`，fish 函数与配色用 `fish/*.fish`，Steel 键位用 `helix/steel-extra.scm`，输入法主题用 `fcitx5/theme.nix`，通过 `builtins.readFile` 引入。
+6. 大块数据放成真实文件，`.nix` 只做接线：fish 函数与配色用 `fish/*.fish`，Steel 键位用 `helix/steel-extra.scm`，输入法主题用 `fcitx5/theme.nix`，通过 `builtins.readFile` 引入；桌面壳层配置集中在 `home/desktop/noctalia.nix`。
 
 ## 软件包归属
 
@@ -32,7 +32,7 @@
 | --- | --- |
 | 所有主机、所有用户都要的系统工具 | `modules/common/packages.nix` |
 | 桌面产品层（DE、输入法、桌面系统工具） | `modules/desktop/` |
-| 桌面用户级配置（kitty、waybar、fcitx5、Edge） | `home/desktop/` |
+| 桌面用户级配置（Noctalia、niri、kitty、fcitx5、Edge） | `home/desktop/` |
 | 仅某类硬件需要的系统软件 | `hosts/<host>/`（需要时新建文件并加入 imports） |
 | 所有用户都要的开发工具和用户工具 | `home/common/packages.nix`、`home/common/development.nix` |
 | 仅某个用户需要的软件 | `home/users/<user>/packages.nix`（需要时新建） |

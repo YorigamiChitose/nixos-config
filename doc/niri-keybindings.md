@@ -15,10 +15,14 @@
 | 快捷键 | 动作 | 说明 |
 | --- | --- | --- |
 | `Mod+Return` | `spawn kitty` | 终端 |
-| `Mod+D` | `spawn fuzzel` | 应用启动器 |
+| `Mod+D` | `noctalia msg panel-toggle launcher` | 应用启动器 |
+| `Mod+S` | `noctalia msg panel-toggle control-center` | 控制中心（Noctalia） |
+| `Mod+V` | `noctalia msg panel-toggle clipboard` | 剪贴板历史 |
+| `Mod+Shift+Comma` | `noctalia msg settings-toggle` | Noctalia 设置窗口 |
+| `Alt+Tab` / `Alt+Shift+Tab` | `noctalia msg window-switcher hold [reverse]` | 窗口切换器 |
 | `Mod+Q` | `close-window` | 关闭当前窗口 |
 | `Mod+Shift+E` | `quit` | 退出 niri 会话（登出回 greetd/tuigreet） |
-| `Super+Alt+L` | `spawn swaylock` | 锁屏 |
+| `Super+Alt+L` | `noctalia msg session lock` | 锁屏（Noctalia） |
 | `Mod+Shift+P` | `power-off-monitors` | 关闭显示器（动鼠标/按键恢复） |
 | `Mod+O` | `toggle-overview` | 总览（所有工作区/窗口缩略图），再次按下退出 |
 | `Mod+Shift+/` | `show-hotkey-overlay` | 快捷键面板 |
@@ -67,7 +71,7 @@ niri 的工作区是动态的：切到空工作区会新建，清空后自动回
 | `Mod+R` | `switch-preset-column-width` | 在预设宽度间循环 |
 | `Mod+Shift+R` | `switch-preset-column-width-back` | 反向循环 |
 | `Mod+F` | `maximize-column` | 当前列占满可用宽度 |
-| `Mod+Shift+F` | `fullscreen-window` | 真全屏（覆盖 waybar） |
+| `Mod+Shift+F` | `fullscreen-window` | 真全屏（覆盖 Noctalia bar） |
 | `Mod+C` | `center-column` | 列居中 |
 | `Mod+Minus` | `set-column-width "-10%"` | 收窄 10% |
 | `Mod+Equal` | `set-column-width "+10%"` | 加宽 10% |
@@ -78,30 +82,28 @@ niri 的工作区是动态的：切到空工作区会新建，清空后自动回
 
 ## 截图
 
-截图目录由 `screenshot-path` 指定：`~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png`。
+由 Noctalia 截图管线处理，保存目录为 `~/Pictures/Screenshots`，文件名模式
+`%Y-%m-%d %H-%M-%S.png`，同时复制到剪贴板；区域截图自带标注编辑器。
 
 | 快捷键 | 动作 | 说明 |
 | --- | --- | --- |
-| `Print` | `screenshot` | 交互式：选区域/窗口 |
-| `Ctrl+Print` | `screenshot-screen` | 整屏 |
-| `Alt+Print` | `screenshot-window` | 当前窗口 |
-
-截图后 niri 会把文件路径复制到剪贴板。需要标注/裁剪时可用系统包里的 `swappy`
-（`grim` + `slurp` 也在系统闭包里）。
+| `Print` | `noctalia msg screenshot-region` | 交互式区域截图 |
+| `Ctrl+Print` | `noctalia msg screenshot-fullscreen` | 当前屏幕整屏 |
+| `Alt+Print` | `noctalia msg screenshot-window` | 当前窗口 |
 
 ## 媒体键（锁屏时仍生效）
 
 | 快捷键 | 命令 |
 | --- | --- |
-| `XF86AudioRaiseVolume` | `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0` |
-| `XF86AudioLowerVolume` | `wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-` |
-| `XF86AudioMute` | `wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle` |
-| `XF86AudioPlay` | `playerctl play-pause` |
-| `XF86AudioStop` | `playerctl stop` |
-| `XF86AudioPrev` | `playerctl previous` |
-| `XF86AudioNext` | `playerctl next` |
-| `XF86MonBrightnessUp` | `brightnessctl set 5%+` |
-| `XF86MonBrightnessDown` | `brightnessctl set 5%-` |
+| `XF86AudioRaiseVolume` | `noctalia msg volume-up` |
+| `XF86AudioLowerVolume` | `noctalia msg volume-down` |
+| `XF86AudioMute` | `noctalia msg volume-mute` |
+| `XF86AudioPlay` | `noctalia msg media toggle` |
+| `XF86AudioStop` | `noctalia msg media stop` |
+| `XF86AudioPrev` | `noctalia msg media previous` |
+| `XF86AudioNext` | `noctalia msg media next` |
+| `XF86MonBrightnessUp` | `noctalia msg brightness-up` |
+| `XF86MonBrightnessDown` | `noctalia msg brightness-down` |
 
 ## niri 内置的鼠标操作（不在 binds 里，改不掉）
 
@@ -122,7 +124,9 @@ niri 的工作区是动态的：切到空工作区会新建，清空后自动回
 | 聚焦环 | 宽 2，激活 `#7aa2f7`，非激活 `#414868` |
 | 窗口边框 | `border { off }` |
 | 客户端装饰 | `prefer-no-csd` |
-| 壁纸 | 启动时 `swaybg -c "#1a1b26"`（纯色，非图片） |
+| 壁纸 | Noctalia 绘制，当前默认 `color:#1a1b26`；niri 使用透明背景并把 `noctalia-wallpaper` 放入 backdrop |
+| 窗口圆角 | 20，`clip-to-geometry`；Noctalia 设置窗口默认浮动 1080x920 |
+| 空闲动作 | Noctalia 空闲服务：600s 锁屏、660s 关屏、1800s 锁屏并挂起 |
 | 启动时的快捷键面板 | 关闭（`hotkey-overlay { skip-at-startup }`） |
 
 ## 输出（显示器）
